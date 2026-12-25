@@ -56,7 +56,7 @@
     <string name="guide_close">Close guide</string>
     <string name="guide_setup_title">Set up in a minute</string>
     <string name="guide_setup_1_title">Allow notification access</string>
-    <string name="guide_setup_1_body">Tap Allow under Setup and switch Backbeat on. Android needs this before an app may see another app’s media player.</string>
+    <string name="guide_setup_1_body">Tap Allow under Setup and switch Backbeat on. The notification types below the switch can stay unchecked.</string>
     <string name="guide_setup_2_title">Add the Glyph Toy</string>
     <string name="guide_setup_2_body">Open Settings → Glyph Interface → Glyph Toys (or tap Open under Setup) and turn on Backbeat.</string>
     <string name="guide_setup_3_title">Switch to it</string>
@@ -70,7 +70,16 @@
     <string name="guide_controls_note">Choose what each gesture does, and the progress style, right here in the app.</string>
     <string name="guide_permissions_title">What Backbeat can access</string>
     <string name="guide_perm_access_title">Notification access</string>
-    <string name="guide_perm_access_body">Needed to see Spotify’s song, cover and progress, and to send play, pause and skip. Backbeat never reads, stores or shows your notifications. You can turn it off any time in Settings.</string>
+    <string name="guide_perm_access_body">Needed to see Spotify’s song, cover and progress, and to send play, pause and skip. Backbeat never reads, stores or shows your notifications.</string>
+    <string name="guide_perm_minimal_title">Only the main switch</string>
+    <string name="guide_perm_minimal_body">Turn on Allow notification access and leave every notification type unchecked. Backbeat starts that way and works fully without them.</string>
+    <string name="guide_perm_warning_body">Android shows the same generic warning for every app with this access (read, reply, change settings). Backbeat uses none of it, it only talks to Spotify’s player. You can turn it off any time.</string>
+    <string name="mock_allow">Allow notification access</string>
+    <string name="mock_realtime">Real-time</string>
+    <string name="mock_conversations">Conversations</string>
+    <string name="mock_notifications">Notifications</string>
+    <string name="mock_silent">Silent</string>
+    <string name="mock_description">Settings example: notification access on, all four notification types off</string>
     <string name="guide_perm_glyph_title">Glyph Matrix</string>
     <string name="guide_perm_glyph_body">Lets Backbeat draw on the light matrix on the back and receive Glyph button presses while it is the active toy.</string>
     <string name="guide_perm_motion_title">Motion sensor</string>

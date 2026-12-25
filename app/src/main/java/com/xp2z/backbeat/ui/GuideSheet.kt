@@ -14,6 +14,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -211,6 +212,70 @@ private fun Item(number: String?, title: String, body: String) {
     }
 }
 
+/** Small copy of the Android settings screen showing the minimal setup: switch on, all types off. */
+@Composable
+private fun NotificationAccessExample() {
+    val description = stringResource(R.string.mock_description)
+    Column(Modifier.padding(start = 30.dp).semantics(mergeDescendants = true) { contentDescription = description }) {
+        Text(stringResource(R.string.guide_perm_minimal_title), style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(R.string.guide_perm_minimal_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(10.dp))
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+        ) {
+            MockRow(stringResource(R.string.mock_allow), bold = true) { MockSwitch() }
+            listOf(R.string.mock_realtime, R.string.mock_conversations, R.string.mock_notifications, R.string.mock_silent)
+                .forEach { MockRow(stringResource(it), bold = false) { MockCheckbox() } }
+        }
+    }
+}
+
+@Composable
+private fun MockRow(label: String, bold: Boolean, control: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            label,
+            style = if (bold) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyMedium,
+            color = if (bold) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        control()
+    }
+}
+
+@Composable
+private fun MockSwitch() {
+    Box(
+        Modifier
+            .size(width = 34.dp, height = 20.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.onSurface)
+            .padding(3.dp),
+        contentAlignment = Alignment.CenterEnd,
+    ) {
+        Box(Modifier.size(14.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant))
+    }
+}
+
+@Composable
+private fun MockCheckbox() {
+    Box(
+        Modifier
+            .padding(end = 8.dp)
+            .size(16.dp)
+            .clip(RoundedCornerShape(3.dp))
+            .border(1.5.dp, MaterialTheme.colorScheme.onSurfaceVariant, RoundedCornerShape(3.dp)),
+    )
+}
+
 @Composable
 private fun SetupPage() {
     PageFrame(stringResource(R.string.guide_setup_title), { MiniMatrix(null, remember { MatrixRenderer.renderIdleIcon() }) }) {
@@ -239,6 +304,13 @@ private fun ControlsPage() {
 private fun PermissionsPage() {
     PageFrame(stringResource(R.string.guide_permissions_title), { MiniMatrix(ProgressStyle.RIPPLE) }) {
         Item(null, stringResource(R.string.guide_perm_access_title), stringResource(R.string.guide_perm_access_body))
+        NotificationAccessExample()
+        Text(
+            stringResource(R.string.guide_perm_warning_body),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 30.dp, top = 10.dp, bottom = 18.dp),
+        )
         Item(null, stringResource(R.string.guide_perm_glyph_title), stringResource(R.string.guide_perm_glyph_body))
         Item(null, stringResource(R.string.guide_perm_motion_title), stringResource(R.string.guide_perm_motion_body))
         Item(null, stringResource(R.string.guide_perm_none_title), stringResource(R.string.guide_perm_none_body))
