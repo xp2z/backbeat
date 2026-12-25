@@ -6,11 +6,14 @@ import android.content.Intent
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.Message
 import android.os.Messenger
+import android.os.SystemClock
 import android.util.Log
 import com.nothing.ketchum.Glyph
 import com.nothing.ketchum.GlyphException
 import com.nothing.ketchum.GlyphMatrixManager
+import com.nothing.ketchum.GlyphToy
 
 /**
  * Nothing Phone (3) Glyph Toy service.
@@ -19,9 +22,12 @@ import com.nothing.ketchum.GlyphMatrixManager
  */
 class GlyphDeckToyService : Service() {
 
-    private val serviceHandler = Handler(Looper.getMainLooper()) {
-        // Button events (GlyphToy.MSG_GLYPH_TOY) will be logged in Milestone 2.
-        false
+    // Milestone 2: log every message and press timing; no actions are triggered yet.
+    private var downAtMs: Long? = null
+
+    private val serviceHandler = Handler(Looper.getMainLooper()) { msg ->
+        logMessage(msg)
+        msg.what == GlyphToy.MSG_GLYPH_TOY
     }
     private val serviceMessenger = Messenger(serviceHandler)
 
@@ -66,6 +72,47 @@ class GlyphDeckToyService : Service() {
         super.onDestroy()
     }
 
+    private fun logMessage(msg: Message) {
+        val now = SystemClock.elapsedRealtime()
+        val data = msg.data
+        val entries = data.keySet().joinToString { key ->
+            @Suppress("DEPRECATION")
+            "$key=${data.get(key)}"
+        }
+        Log.d(
+            EVENT_TAG,
+            "t=$now what=${msg.what} arg1=${msg.arg1} arg2=${msg.arg2} data={$entries}",
+        )
+        if (msg.what != GlyphToy.MSG_GLYPH_TOY) return
+
+        val down = downAtMs
+        when (data.getString(GlyphToy.MSG_GLYPH_TOY_DATA)) {
+            GlyphToy.EVENT_ACTION_DOWN -> {
+                if (down != null) Log.d(EVENT_TAG, "action_down while already down")
+                downAtMs = now
+            }
+            GlyphToy.EVENT_CHANGE -> Log.d(
+                EVENT_TAG,
+                "change at +${down?.let { now - it } ?: "?"} ms since down",
+            )
+            GlyphToy.EVENT_ACTION_UP -> {
+                if (down == null) {
+                    Log.d(EVENT_TAG, "action_up without action_down")
+                } else {
+                    val held = now - down
+                    Log.d(EVENT_TAG, "press held=$held ms bucket=${bucketFor(held)}")
+                }
+                downAtMs = null
+            }
+        }
+    }
+
+    private fun bucketFor(heldMs: Long): String = when {
+        heldMs < 500 -> "short(<500, ignore)"
+        heldMs < 1500 -> "medium(500-1499, play/pause)"
+        else -> "long(>=1500, next)"
+    }
+
     private fun renderStaticIcon(manager: GlyphMatrixManager) {
         try {
             manager.setMatrixFrame(MatrixRenderer.renderIdleIcon())
@@ -76,6 +123,7 @@ class GlyphDeckToyService : Service() {
 
     private fun cleanupMatrix() {
         isBound = false
+        downAtMs = null
         serviceHandler.removeCallbacksAndMessages(null)
         val manager = glyphMatrixManager ?: return
         val wasConnected = isMatrixConnected
@@ -91,5 +139,6 @@ class GlyphDeckToyService : Service() {
 
     private companion object {
         private const val TAG = "GlyphDeckToyService"
+        private const val EVENT_TAG = "GlyphDeckEvents"
     }
 }

@@ -2,7 +2,8 @@
 
 ## Current Status
 - **Milestone 1 (Static Glyph Toy):** Built, unit-tested, and deployed to Nothing Phone (3) (`Nothing A024`) via Wireless Debugging.
-- **Next Up — Milestone 2:** Log all Glyph button events and press timings on hardware.
+- **Milestone 2 (Log button events):** Implemented in `GlyphDeckToyService.logMessage` (Logcat tag `GlyphDeckEvents`). Builds; awaiting hardware test.
+- **Next Up — Milestone 3:** Read Spotify's song and playback state (after M2 timings are confirmed).
 
 ## Environment & Device Notes
 - **Physical Device:** Nothing Phone (3), model `A024` (`Glyph.DEVICE_23112`).
