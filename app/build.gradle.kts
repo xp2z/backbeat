@@ -38,9 +38,11 @@ android {
     buildTypes {
         release {
             if (signingKeystore != null) signingConfig = signingConfigs.getByName("release")
+            // Optimize the whole app. Limiting R8 to androidx/kotlin packages made it
+            // rewrite Kotlin collection classes that app code extends, which crashed
+            // the release build at startup (IllegalAccessError).
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
