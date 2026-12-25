@@ -4,7 +4,7 @@
 - **Milestone 1 (Static Glyph Toy):** Built, unit-tested, and deployed to Nothing Phone (3) (`Nothing A024`) via Wireless Debugging.
 - **Milestone 2 (Log button events):** Done and verified on hardware 2026-12-25 (Logcat tag `GlyphDeckEvents`). See results below.
 - **Milestone 3 (Read Spotify state):** `MediaListenerService` + `SpotifyController` (StateFlow) implemented; the toy logs state under Logcat tag `GlyphDeckSpotify`, and MainActivity shows access status plus a live Spotify line. Verified on hardware 2026-12-25 (see results below).
-- **Milestone 4 (Play/pause + next):** `GestureDetector` (pure, unit-tested) maps release timing to actions; `SpotifyController.playPause()/next()` check live supported actions first. Logcat tag `GlyphDeckEvents` logs `action=... sent=...`. Builds; awaiting hardware test.
+- **Milestone 4 (Play/pause + next):** `GestureDetector` (pure, unit-tested) maps release timing to actions; `SpotifyController.playPause()/next()` check live supported actions first. Logcat tag `GlyphDeckEvents` logs `action=... sent=...`. Verified on hardware 2026-12-25 (see results below).
 - **Next Up — Milestone 5:** Progress ring, cover and scrolling title.
 
 ## Environment & Device Notes
@@ -71,6 +71,19 @@ Observed on 8 presses (0.8 s to 5.8 s) plus one short tap:
 - Not yet observed: Spotify fully closed while the toy is bound (expect `NotRunning`), and ads.
 - A SecurityException ("Missing permission to control media") is thrown when access is not granted.
   It is mapped to `NoAccess` as intended.
+
+## Milestone 4 Hardware Results (2026-12-25)
+- Play/pause on presses of 985 ms and 903 ms both worked. Spotify reported the new state
+  about 130–330 ms after release.
+- Next song worked on presses of 3.9 s and 1.52 s. The 1.52 s press was just over the 1500 ms threshold
+  and was classified correctly.
+- Next while paused is allowed (`sent=true`), and Spotify **starts playing** the new song.
+- Short tap: `action_down`, then `onUnbind` about 110 ms later (the system switches toys). When the user cycled back,
+  the **stray `action_up` arrived right after `onBind`**, before `onServiceConnected`. GestureDetector was reset on
+  unbind, so it was ignored correctly. Don't remove that reset.
+- **Seek and song change transients are `STATE_BUFFERING` (6)**, not paused. In M5, treat 6 as "still playing" for the
+  display, or debounce, so the pause icon doesn't flicker on every skip.
+- The cover is null for about 150–300 ms after a skip, then arrives at 300x300.
 
 ## Open Confirmations for User
 - Keep package `com.xp2z.backbeat` (or rename to `com.example.glyphdeck` per `agent.md`)?
