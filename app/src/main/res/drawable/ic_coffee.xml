@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coffee cup with steam, for the tip button. Tinted at runtime. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:pathData="M4.5,9.5h11v4.5a4.5,4.5 0,0 1,-4.5,4.5h-2a4.5,4.5 0,0 1,-4.5,-4.5z" />
+    <path
+        android:pathData="M15.5,10.5h1.25a2.25,2.25 0,0 1,0,4.5h-1.25"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M8,3.5c-0.9,0.9 0.9,1.8 0,3M11.5,3.5c-0.9,0.9 0.9,1.8 0,3"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M3.5,21h14"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round" />
+</vector>

@@ -50,7 +50,6 @@
     <string name="controls_tap_hint">A quick tap always switches Glyph Toys.</string>
 
     <string name="privacy_footer">No internet access. Nothing leaves your phone.</string>
-    <string name="tip_prompt">Enjoying Backbeat?</string>
     <string name="tip_action">Buy me a coffee</string>
     <string name="tip_url" translatable="false">https://ko-fi.com/xp2zzz</string>
     <string name="tip_unavailable">No browser found to open Ko-fi.</string>
