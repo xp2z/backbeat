@@ -49,6 +49,12 @@ android {
     buildFeatures {
         compose = true
     }
+    // No encrypted Google Play dependency metadata in the APK (F-Droid rejects it,
+    // and only Google can read it).
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
