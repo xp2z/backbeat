@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.onEach
  * Milestone 3: logs Spotify's song and playback state while bound.
  * Milestone 4: Glyph button controls play/pause and next song via [GestureDetector].
  * Milestone 5: [ToyDisplay] draws cover, progress ring, pause icon and title scroll.
- * Gestures run the actions chosen in [ControlSettings]; shake listens only when enabled.
+ * Gestures run the actions chosen in [BackbeatSettings]; shake listens only when enabled.
  */
 class GlyphDeckToyService : Service() {
 
@@ -45,11 +45,15 @@ class GlyphDeckToyService : Service() {
     private var isMatrixConnected = false
     private var spotify: SpotifyController? = null
     private var scope: CoroutineScope? = null
-    private val display = ToyDisplay(::showFrame)
-    private var settings: ControlSettings? = null
+    private val display = ToyDisplay(
+        style = { settings?.progressStyle ?: ProgressStyle.DEFAULT },
+        sink = ::showFrame,
+    )
+    private var settings: BackbeatSettings? = null
     private var shakeSensor: ShakeSensor? = null
-    private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+    private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         updateShakeSensor()
+        if (key == BackbeatSettings.KEY_PROGRESS_STYLE) display.redraw()
     }
 
     private val matrixCallback = object : GlyphMatrixManager.Callback {
@@ -76,7 +80,7 @@ class GlyphDeckToyService : Service() {
         glyphMatrixManager = manager
         manager.init(matrixCallback)
         startSpotify()
-        val controls = ControlSettings(this)
+        val controls = BackbeatSettings(this)
         settings = controls
         shakeSensor = ShakeSensor(this) { run(Gesture.SHAKE) }
         controls.prefs.registerOnSharedPreferenceChangeListener(settingsListener)

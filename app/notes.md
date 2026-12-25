@@ -8,6 +8,7 @@
 - **Milestone 5 (Display):** `ToyDisplay` picks the frame; `MatrixRenderer` draws the cover (21x21, contrast-stretched to 4 levels) inside a perimeter progress ring, the pause icon (300 ms debounce, BUFFERING counts as playing), the idle icon, and a one-time 5x7 title scroll (`MatrixFont`, 1 px per 100 ms) on song change. Frames are only sent when they differ. Builds; awaiting hardware test.
 - **Milestone 5 polish:** progress ring is now a breathing comet (sub-pixel head, 10 fps while playing).
 - **Milestone 6 (Setup screen, settings, shake):** Compose UI (`ui/`), `ControlSettings` (press / long press / shake → play-pause, next, previous, off), `ShakeDetector` + `ShakeSensor`, new adaptive icon. Builds; awaiting hardware test.
+- **Progress styles:** `ProgressStyle` (Comet, Ring, Liquid, Sweep, Ripple, Dissolve). The last four take the whole matrix; pause and title overlay them with a dark halo. Pure frames come from `ProgressArt`, which the app's style tiles reuse for live demos. Chosen in the app, stored in `BackbeatSettings`, applied live. Inspired by the Glyph Toybox Download Progress styles and WLED's Dissolve/Twinkle effects.
 - **Next Up — Milestone 7:** Edge cases, unit tests and cleanup.
 
 ## Environment & Device Notes

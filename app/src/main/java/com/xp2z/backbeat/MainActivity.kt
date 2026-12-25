@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.onEach
 /** Setup, live matrix preview and control settings. */
 class MainActivity : ComponentActivity() {
 
-    private lateinit var settings: ControlSettings
+    private lateinit var settings: BackbeatSettings
     private val hasAccess = mutableStateOf(false)
     private val frame = mutableStateOf(MatrixRenderer.renderIdleIcon())
     private val actions = mutableStateMapOf<Gesture, ControlAction>()
@@ -33,13 +33,15 @@ class MainActivity : ComponentActivity() {
 
     private var spotify: SpotifyController? = null
     private var scope: CoroutineScope? = null
-    private val display = ToyDisplay { frame.value = it; true }
+    private val progressStyle = mutableStateOf(ProgressStyle.DEFAULT)
+    private val display = ToyDisplay(style = { progressStyle.value }, sink = { frame.value = it; true })
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        settings = ControlSettings(this)
+        settings = BackbeatSettings(this)
         Gesture.entries.forEach { actions[it] = settings.actionFor(it) }
+        progressStyle.value = settings.progressStyle
 
         setContent {
             val state by spotifyState.collectAsState()
@@ -49,6 +51,12 @@ class MainActivity : ComponentActivity() {
                     frame = frame.value,
                     hasAccess = hasAccess.value,
                     actions = actions,
+                    progressStyle = progressStyle.value,
+                    onSelectStyle = {
+                        settings.progressStyle = it
+                        progressStyle.value = it
+                        display.redraw()
+                    },
                     onGrantAccess = ::openNotificationAccessSettings,
                     onOpenToys = ::openGlyphToysManager,
                     onChangeAction = { gesture, action ->

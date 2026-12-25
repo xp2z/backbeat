@@ -9,8 +9,8 @@ enum class Gesture { PRESS, LONG_PRESS, SHAKE }
 /** What an input does. */
 enum class ControlAction { PLAY_PAUSE, NEXT, PREVIOUS, NONE }
 
-/** User's choice of what each gesture does. Stored locally in SharedPreferences. */
-class ControlSettings(context: Context) {
+/** User settings: what each gesture does and the progress style. Stored locally in SharedPreferences. */
+class BackbeatSettings(context: Context) {
 
     val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -24,8 +24,16 @@ class ControlSettings(context: Context) {
         prefs.edit().putString(key(gesture), action.name).apply()
     }
 
+    var progressStyle: ProgressStyle
+        get() {
+            val stored = prefs.getString(KEY_PROGRESS_STYLE, null)
+            return ProgressStyle.entries.firstOrNull { it.name == stored } ?: ProgressStyle.DEFAULT
+        }
+        set(value) = prefs.edit().putString(KEY_PROGRESS_STYLE, value.name).apply()
+
     companion object {
         private const val PREFS_NAME = "controls"
+        const val KEY_PROGRESS_STYLE = "progress_style"
 
         val DEFAULTS = mapOf(
             Gesture.PRESS to ControlAction.PLAY_PAUSE,

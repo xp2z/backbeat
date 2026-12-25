@@ -10,6 +10,21 @@
     <string name="now_playing_paused">Paused</string>
     <string name="preview_description">Live preview of the Glyph Matrix</string>
 
+    <!-- Progress styles -->
+    <string name="section_progress">Progress</string>
+    <string name="style_comet">Comet</string>
+    <string name="style_comet_body">A breathing comet circles the cover.</string>
+    <string name="style_ring">Ring</string>
+    <string name="style_ring_body">A calm, solid ring around the cover.</string>
+    <string name="style_liquid">Liquid</string>
+    <string name="style_liquid_body">The matrix fills up like water, with a moving wave on top.</string>
+    <string name="style_sweep">Sweep</string>
+    <string name="style_sweep_body">A clock hand sweeps around, leaving a fading glow.</string>
+    <string name="style_ripple">Ripple</string>
+    <string name="style_ripple_body">A disc grows from the centre with ripples running outward.</string>
+    <string name="style_dissolve">Dissolve</string>
+    <string name="style_dissolve_body">LEDs light up one by one in scattered order and twinkle.</string>
+
     <!-- Setup -->
     <string name="section_setup">Setup</string>
     <string name="setup_access_title">Notification access</string>

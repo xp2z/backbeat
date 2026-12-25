@@ -12,6 +12,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -40,20 +42,31 @@ fun MatrixPreview(frame: IntArray, description: String, modifier: Modifier = Mod
     val off = MaterialTheme.colorScheme.outline
     val on = MaterialTheme.colorScheme.onBackground
     Canvas(modifier.size(size).semantics { contentDescription = description }) {
-        val n = MatrixRenderer.MATRIX_SIZE
-        val pitch = this.size.minDimension / n
-        val radius = pitch * 0.36f
         val t = blend.value
-        for (row in 0 until n) for (col in 0 until n) {
-            if (!MatrixRenderer.isWithinCircle(row, col)) continue
-            val i = row * n + col
-            val v = (from[i] + (to[i] - from[i]) * t) / MatrixRenderer.MAX_BRIGHTNESS.toFloat()
-            drawCircle(
-                color = lerp(off, on, v.coerceIn(0f, 1f)),
-                radius = radius,
-                center = Offset((col + 0.5f) * pitch, (row + 0.5f) * pitch),
-            )
-        }
+        drawMatrix(off, on) { i -> from[i] + (to[i] - from[i]) * t }
+    }
+}
+
+/** A plain dot matrix without blending, for small previews that redraw every frame. */
+@Composable
+fun DotMatrix(frame: IntArray, modifier: Modifier = Modifier) {
+    val off = MaterialTheme.colorScheme.outline
+    val on = MaterialTheme.colorScheme.onBackground
+    Canvas(modifier) { drawMatrix(off, on) { frame[it].toFloat() } }
+}
+
+private inline fun DrawScope.drawMatrix(off: Color, on: Color, brightness: (Int) -> Float) {
+    val n = MatrixRenderer.MATRIX_SIZE
+    val pitch = size.minDimension / n
+    val radius = pitch * 0.36f
+    for (row in 0 until n) for (col in 0 until n) {
+        if (!MatrixRenderer.isWithinCircle(row, col)) continue
+        val v = brightness(row * n + col) / MatrixRenderer.MAX_BRIGHTNESS
+        drawCircle(
+            color = lerp(off, on, v.coerceIn(0f, 1f)),
+            radius = radius,
+            center = Offset((col + 0.5f) * pitch, (row + 0.5f) * pitch),
+        )
     }
 }
 

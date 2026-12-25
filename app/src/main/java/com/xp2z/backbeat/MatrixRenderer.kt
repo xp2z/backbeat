@@ -14,9 +14,10 @@ object MatrixRenderer {
 
     /**
      * Progress ring look. [progress] is 0..1. [pulse] 0..1 makes the comet head
-     * breathe while playing; null draws it static (paused).
+     * breathe while playing; null draws it static (paused). [comet] false draws a
+     * plain solid ring instead of the comet trail.
      */
-    data class Ring(val progress: Float, val pulse: Float? = null)
+    data class Ring(val progress: Float, val pulse: Float? = null, val comet: Boolean = true)
 
     const val MATRIX_SIZE = 25
     const val MATRIX_CELL_COUNT = MATRIX_SIZE * MATRIX_SIZE
@@ -25,7 +26,7 @@ object MatrixRenderer {
     /** Dim brightness for the unplayed part of the progress ring. */
     const val RING_TRACK_BRIGHTNESS = 220
     /** Brightness at the start of the played trail; it ramps up towards the head. */
-    const val RING_TAIL_BRIGHTNESS = 650
+    const val RING_TAIL_BRIGHTNESS = 1000
     /** Number of LEDs behind the head that form the bright, breathing comet. */
     private const val COMET_LENGTH = 4
 
@@ -93,12 +94,40 @@ object MatrixRenderer {
     /** Two pause bars, plus the ring frozen at the paused position. */
     fun renderPause(ring: Ring?): IntArray {
         val frame = IntArray(MATRIX_CELL_COUNT)
+        drawPauseBars(frame)
+        drawRing(frame, ring)
+        return frame
+    }
+
+    /** Pause bars on top of a whole-matrix [background], with a dark outline so they read clearly. */
+    fun overlayPause(background: IntArray): IntArray {
+        val frame = background.copyOf()
+        for (row in 7..17) for (col in 7..17) frame[row * MATRIX_SIZE + col] = 0
+        drawPauseBars(frame)
+        return frame
+    }
+
+    /** Title text on top of a whole-matrix [background], outlined by a 1-LED dark halo. */
+    fun overlayText(background: IntArray, normalizedText: String, offset: Int): IntArray {
+        val text = renderText(normalizedText, offset, null)
+        val frame = background.copyOf()
+        for (i in text.indices) {
+            if (text[i] == 0) continue
+            val row = i / MATRIX_SIZE
+            val col = i % MATRIX_SIZE
+            for (r in row - 1..row + 1) for (c in col - 1..col + 1) {
+                if (r in 0 until MATRIX_SIZE && c in 0 until MATRIX_SIZE) frame[r * MATRIX_SIZE + c] = 0
+            }
+        }
+        for (i in text.indices) if (text[i] > 0) frame[i] = text[i]
+        return frame
+    }
+
+    private fun drawPauseBars(frame: IntArray) {
         for (row in 8..16) {
             for (col in 8..10) setPixel(frame, row, col, MAX_BRIGHTNESS)
             for (col in 14..16) setPixel(frame, row, col, MAX_BRIGHTNESS)
         }
-        drawRing(frame, ring)
-        return frame
     }
 
     /**
@@ -146,6 +175,14 @@ object MatrixRenderer {
         val full = floor(head).toInt()
         val frac = head - full
         val breath = ring.pulse?.let { 0.72f + 0.28f * it.coerceIn(0f, 1f) } ?: 1f
+        if (!ring.comet) {
+            return when {
+                index < full -> MAX_BRIGHTNESS
+                index == full && full < n ->
+                    (RING_TRACK_BRIGHTNESS + frac * (MAX_BRIGHTNESS - RING_TRACK_BRIGHTNESS)).roundToInt()
+                else -> RING_TRACK_BRIGHTNESS
+            }
+        }
         return when {
             index < full -> trail(index, full, breath)
             index == full && full < n -> {

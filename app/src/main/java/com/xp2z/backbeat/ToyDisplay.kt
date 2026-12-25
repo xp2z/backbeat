@@ -10,9 +10,13 @@ import android.os.SystemClock
  * Chooses what the matrix shows for a [SpotifyState] and drives the few
  * animations. Pushes a frame to [sink] only when it differs from the last one.
  * [sink] returns false if the frame could not be shown (matrix not connected).
+ * [style] is read on every frame, so a changed setting applies on the next redraw.
  * Main thread only.
  */
-class ToyDisplay(private val sink: (IntArray) -> Boolean) {
+class ToyDisplay(
+    private val style: () -> ProgressStyle,
+    private val sink: (IntArray) -> Boolean,
+) {
 
     private val handler = Handler(Looper.getMainLooper())
     private val tick = Runnable {
@@ -87,50 +91,39 @@ class ToyDisplay(private val sink: (IntArray) -> Boolean) {
             return MatrixRenderer.renderIdleIcon() to null
         }
         val duration = active.track.durationMs
-        val pausedFor = pausedSinceMs?.let { now - it }
+        val pausedSince = pausedSinceMs
+        val pausedFor = pausedSince?.let { now - it }
         val showPause = pausedFor != null && pausedFor >= PAUSE_DEBOUNCE_MS
-        val advancing = pausedFor == null
-        val ring = active.position?.let {
-            val pos = PlaybackProgress.currentPositionMs(it, advancing, now, duration)
+        val progress = active.position?.let {
+            val pos = PlaybackProgress.currentPositionMs(it, pausedFor == null, now, duration)
             PlaybackProgress.fraction(pos, duration)
-        }?.let { MatrixRenderer.Ring(it, if (showPause) null else pulseAt(now)) }
+        }
+        val style = style()
+        // While paused the animation clock stops, so the frame freezes.
+        val animTime = if (showPause && pausedSince != null) pausedSince else now
 
         val text = scrollText
         if (text != null) {
             if (scrollOffset < MatrixRenderer.scrollLength(text)) {
-                return MatrixRenderer.renderText(text, scrollOffset, ring) to FRAME_MS
+                return ProgressArt.textFrame(style, progress, animTime, text, scrollOffset) to FRAME_MS
             }
             scrollText = null
         }
 
-        if (showPause) return MatrixRenderer.renderPause(ring) to null
-
-        val luminance = coverLuminance
-        val frame = if (luminance != null) {
-            MatrixRenderer.renderCover(luminance, ring)
-        } else {
-            MatrixRenderer.renderNoteWithRing(ring)
-        }
+        val frame = ProgressArt.songFrame(style, progress, animTime, showPause, coverLuminance)
         val next = when {
+            showPause -> null
             pausedFor != null -> PAUSE_DEBOUNCE_MS - pausedFor
-            ring != null -> FRAME_MS
+            progress != null -> style.tickMs
             else -> null
         }
         return frame to next
-    }
-
-    /** 0..1 sine breath, eased so it lingers at the bright end. */
-    private fun pulseAt(now: Long): Float {
-        val phase = (now % PULSE_PERIOD_MS).toFloat() / PULSE_PERIOD_MS
-        return (0.5f + 0.5f * kotlin.math.sin(phase * 2 * Math.PI.toFloat()))
     }
 
     private companion object {
         /** About 10 fps, the upper limit from agent.md. */
         const val FRAME_MS = 100L
         const val SCROLL_STEP_PX = 1
-        /** One slow breath of the comet head while playing. */
-        const val PULSE_PERIOD_MS = 2_400L
         /** Seeks and skips briefly report non-playing states; don't flash the pause icon. */
         const val PAUSE_DEBOUNCE_MS = 300L
         val PAUSED_CODES = setOf(

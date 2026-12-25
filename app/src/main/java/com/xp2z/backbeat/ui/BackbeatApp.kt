@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xp2z.backbeat.ControlAction
 import com.xp2z.backbeat.Gesture
+import com.xp2z.backbeat.ProgressStyle
 import com.xp2z.backbeat.R
 import com.xp2z.backbeat.SpotifyState
 
@@ -51,6 +52,8 @@ fun BackbeatApp(
     frame: IntArray,
     hasAccess: Boolean,
     actions: Map<Gesture, ControlAction>,
+    progressStyle: ProgressStyle,
+    onSelectStyle: (ProgressStyle) -> Unit,
     onGrantAccess: () -> Unit,
     onOpenToys: () -> Unit,
     onChangeAction: (Gesture, ControlAction) -> Unit,
@@ -71,6 +74,10 @@ fun BackbeatApp(
         Spacer(Modifier.height(20.dp))
         NowPlaying(spotify)
         Spacer(Modifier.height(36.dp))
+
+        SectionLabel(stringResource(R.string.section_progress))
+        ProgressSection(progressStyle, onSelectStyle)
+        Spacer(Modifier.height(28.dp))
 
         SectionLabel(stringResource(R.string.section_setup))
         Column(
