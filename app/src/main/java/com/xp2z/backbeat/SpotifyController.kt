@@ -91,6 +91,23 @@ class SpotifyController(context: Context) {
         return true
     }
 
+    /** Skips to the previous song. Returns false if Spotify does not allow it right now. */
+    fun previous(): Boolean {
+        val c = controller ?: return false
+        val playback = c.playbackState ?: return false
+        if (!playback.supports(PlaybackState.ACTION_SKIP_TO_PREVIOUS)) return false
+        c.transportControls.skipToPrevious()
+        return true
+    }
+
+    /** Runs [action]. Returns false if nothing was sent. */
+    fun perform(action: ControlAction): Boolean = when (action) {
+        ControlAction.PLAY_PAUSE -> playPause()
+        ControlAction.NEXT -> next()
+        ControlAction.PREVIOUS -> previous()
+        ControlAction.NONE -> false
+    }
+
     private fun PlaybackState.supports(action: Long) = actions and action != 0L
 
     private fun attach(next: MediaController?) {

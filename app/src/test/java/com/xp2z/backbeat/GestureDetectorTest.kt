@@ -6,7 +6,7 @@ import org.junit.Test
 
 class GestureDetectorTest {
 
-    private fun press(d: GestureDetector, heldMs: Long, withChange: Boolean = true): GestureAction? {
+    private fun press(d: GestureDetector, heldMs: Long, withChange: Boolean = true): Gesture? {
         assertNull(d.onEvent(ButtonEvent.DOWN, 1_000))
         if (withChange && heldMs >= 500) assertNull(d.onEvent(ButtonEvent.CHANGE, 1_500))
         return d.onEvent(ButtonEvent.UP, 1_000 + heldMs)
@@ -18,16 +18,16 @@ class GestureDetectorTest {
     }
 
     @Test
-    fun mediumPressIsPlayPause() {
-        assertEquals(GestureAction.PLAY_PAUSE, press(GestureDetector(), 500))
-        assertEquals(GestureAction.PLAY_PAUSE, press(GestureDetector(), 907))
-        assertEquals(GestureAction.PLAY_PAUSE, press(GestureDetector(), 1_499))
+    fun mediumPressIsPress() {
+        assertEquals(Gesture.PRESS, press(GestureDetector(), 500))
+        assertEquals(Gesture.PRESS, press(GestureDetector(), 907))
+        assertEquals(Gesture.PRESS, press(GestureDetector(), 1_499))
     }
 
     @Test
-    fun longPressIsNext() {
-        assertEquals(GestureAction.NEXT, press(GestureDetector(), 1_500))
-        assertEquals(GestureAction.NEXT, press(GestureDetector(), 5_815))
+    fun longPressIsLongPress() {
+        assertEquals(Gesture.LONG_PRESS, press(GestureDetector(), 1_500))
+        assertEquals(Gesture.LONG_PRESS, press(GestureDetector(), 5_815))
     }
 
     @Test
@@ -46,7 +46,7 @@ class GestureDetectorTest {
     @Test
     fun secondUpDoesNotRepeatTheAction() {
         val d = GestureDetector()
-        assertEquals(GestureAction.PLAY_PAUSE, press(d, 800))
+        assertEquals(Gesture.PRESS, press(d, 800))
         assertNull(d.onEvent(ButtonEvent.UP, 5_000))
     }
 
@@ -63,14 +63,14 @@ class GestureDetectorTest {
         val d = GestureDetector()
         d.onEvent(ButtonEvent.DOWN, 0)
         d.onEvent(ButtonEvent.DOWN, 2_000)
-        assertEquals(GestureAction.PLAY_PAUSE, d.onEvent(ButtonEvent.UP, 2_800))
+        assertEquals(Gesture.PRESS, d.onEvent(ButtonEvent.UP, 2_800))
     }
 
     @Test
     fun consecutivePressesAreIndependent() {
         val d = GestureDetector()
-        assertEquals(GestureAction.NEXT, press(d, 2_000))
-        assertEquals(GestureAction.PLAY_PAUSE, press(d, 700))
+        assertEquals(Gesture.LONG_PRESS, press(d, 2_000))
+        assertEquals(Gesture.PRESS, press(d, 700))
         assertNull(press(d, 100, withChange = false))
     }
 }

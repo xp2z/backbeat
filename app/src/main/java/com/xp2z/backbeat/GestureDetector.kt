@@ -2,10 +2,8 @@ package com.xp2z.backbeat
 
 enum class ButtonEvent { DOWN, CHANGE, UP }
 
-enum class GestureAction { PLAY_PAUSE, NEXT }
-
 /**
- * Turns Glyph button events into actions. Pure Kotlin; times are in ms on any
+ * Turns Glyph button events into [Gesture.PRESS] or [Gesture.LONG_PRESS]. Pure Kotlin; times are in ms on any
  * monotonic clock. Acts only on release. CHANGE (the system's ~500 ms
  * long-press signal) is ignored so one press can never trigger twice.
  */
@@ -15,8 +13,8 @@ class GestureDetector(
 ) {
     private var downAtMs: Long? = null
 
-    /** Returns the action to run, or null. */
-    fun onEvent(event: ButtonEvent, nowMs: Long): GestureAction? = when (event) {
+    /** Returns the completed gesture, or null. */
+    fun onEvent(event: ButtonEvent, nowMs: Long): Gesture? = when (event) {
         ButtonEvent.DOWN -> {
             downAtMs = nowMs
             null
@@ -34,10 +32,10 @@ class GestureDetector(
         downAtMs = null
     }
 
-    fun classify(heldMs: Long): GestureAction? = when {
+    fun classify(heldMs: Long): Gesture? = when {
         heldMs < minPressMs -> null
-        heldMs < longPressMs -> GestureAction.PLAY_PAUSE
-        else -> GestureAction.NEXT
+        heldMs < longPressMs -> Gesture.PRESS
+        else -> Gesture.LONG_PRESS
     }
 
     companion object {

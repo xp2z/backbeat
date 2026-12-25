@@ -3,6 +3,7 @@ package com.xp2z.backbeat
 import android.app.Service
 import android.content.ComponentName
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.onEach
  * Milestone 3: logs Spotify's song and playback state while bound.
  * Milestone 4: Glyph button controls play/pause and next song via [GestureDetector].
  * Milestone 5: [ToyDisplay] draws cover, progress ring, pause icon and title scroll.
+ * Gestures run the actions chosen in [ControlSettings]; shake listens only when enabled.
  */
 class GlyphDeckToyService : Service() {
 
@@ -44,6 +46,11 @@ class GlyphDeckToyService : Service() {
     private var spotify: SpotifyController? = null
     private var scope: CoroutineScope? = null
     private val display = ToyDisplay(::showFrame)
+    private var settings: ControlSettings? = null
+    private var shakeSensor: ShakeSensor? = null
+    private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        updateShakeSensor()
+    }
 
     private val matrixCallback = object : GlyphMatrixManager.Callback {
         override fun onServiceConnected(componentName: ComponentName?) {
@@ -69,6 +76,11 @@ class GlyphDeckToyService : Service() {
         glyphMatrixManager = manager
         manager.init(matrixCallback)
         startSpotify()
+        val controls = ControlSettings(this)
+        settings = controls
+        shakeSensor = ShakeSensor(this) { run(Gesture.SHAKE) }
+        controls.prefs.registerOnSharedPreferenceChangeListener(settingsListener)
+        updateShakeSensor()
         return serviceMessenger.binder
     }
 
@@ -97,13 +109,23 @@ class GlyphDeckToyService : Service() {
             else -> null
         }
         Log.d(EVENT_TAG, "t=$now event=$name")
-        val action = event?.let { gestures.onEvent(it, now) } ?: return
-        val controller = spotify
-        val sent = when (action) {
-            GestureAction.PLAY_PAUSE -> controller?.playPause() ?: false
-            GestureAction.NEXT -> controller?.next() ?: false
+        val gesture = event?.let { gestures.onEvent(it, now) } ?: return
+        run(gesture)
+    }
+
+    private fun run(gesture: Gesture) {
+        val action = settings?.actionFor(gesture) ?: return
+        val sent = spotify?.perform(action) ?: false
+        Log.d(EVENT_TAG, "gesture=$gesture action=$action sent=$sent")
+    }
+
+    private fun updateShakeSensor() {
+        val sensor = shakeSensor ?: return
+        if (isBound && settings?.actionFor(Gesture.SHAKE) != ControlAction.NONE) {
+            sensor.start()
+        } else {
+            sensor.stop()
         }
-        Log.d(EVENT_TAG, "action=$action sent=$sent")
     }
 
     private fun startSpotify() {
@@ -156,6 +178,10 @@ class GlyphDeckToyService : Service() {
     private fun cleanupMatrix() {
         isBound = false
         gestures.reset()
+        settings?.prefs?.unregisterOnSharedPreferenceChangeListener(settingsListener)
+        settings = null
+        shakeSensor?.stop()
+        shakeSensor = null
         stopSpotify()
         display.stop()
         serviceHandler.removeCallbacksAndMessages(null)
