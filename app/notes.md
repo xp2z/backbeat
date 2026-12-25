@@ -3,7 +3,7 @@
 ## Current Status
 - **Milestone 1 (Static Glyph Toy):** Built, unit-tested, and deployed to Nothing Phone (3) (`Nothing A024`) via Wireless Debugging.
 - **Milestone 2 (Log button events):** Done and verified on hardware 2026-12-25 (Logcat tag `GlyphDeckEvents`). See results below.
-- **Milestone 3 (Read Spotify state):** `MediaListenerService` + `SpotifyController` (StateFlow) implemented; the toy logs state under Logcat tag `GlyphDeckSpotify`, and MainActivity shows access status plus a live Spotify line. Builds; awaiting hardware test.
+- **Milestone 3 (Read Spotify state):** `MediaListenerService` + `SpotifyController` (StateFlow) implemented; the toy logs state under Logcat tag `GlyphDeckSpotify`, and MainActivity shows access status plus a live Spotify line. Verified on hardware 2026-12-25 (see results below).
 - **Next Up — Milestone 4:** Play/pause and next song.
 
 ## Environment & Device Notes
@@ -53,6 +53,23 @@ Observed on 8 presses (0.8 s to 5.8 s) plus one short tap:
 - **Thresholds:** keep 500 ms (it matches the system's `change`) and 1500 ms. Any press that reaches `action_up`
   is already 500 ms or longer, but GestureDetector should still ignore anything under 500 ms to be safe.
 - Unbinding while the button is held is normal (a short tap). Clear the pending press state on unbind. This is already done.
+
+## Milestone 3 Hardware Results (2026-12-25)
+- Reads title, artist, album, duration, a 300x300 cover, position and speed. Play, pause, next song and seek
+  are each picked up within a few ms. Rebinding the toy reads the current state straight away.
+- **Bursts:** Spotify sends 5–10 near-identical updates within a few ms for each change. The renderer (M5)
+  must coalesce them or redraw only on real visual changes.
+- **Song change is not atomic:** the new title first arrives with the *old* position and the cover set to null.
+  Then the position resets to 0 (reported as paused, speed 0), and the cover arrives about 90 ms later.
+- **Seek shows a short non-playing state** (about 150 ms) while the actions mask still says "playing"
+  (it still includes PAUSE). This is probably STATE_BUFFERING, which we map to isPlaying=false.
+  Debounce the pause icon (about 300 ms) in M5. Consider logging the raw PlaybackState code.
+- **Actions mask:** 0x2e2bb3 while playing and 0x2e2bb4 while paused (STOP|PAUSE swapped for PLAY).
+  SKIP_TO_NEXT, SKIP_TO_PREVIOUS, PLAY_PAUSE and SEEK_TO are all present on a normal song.
+  Ads were not tested yet.
+- Not yet observed: Spotify fully closed while the toy is bound (expect `NotRunning`), and ads.
+- A SecurityException ("Missing permission to control media") is thrown when access is not granted.
+  It is mapped to `NoAccess` as intended.
 
 ## Open Confirmations for User
 - Keep package `com.xp2z.backbeat` (or rename to `com.example.glyphdeck` per `agent.md`)?
