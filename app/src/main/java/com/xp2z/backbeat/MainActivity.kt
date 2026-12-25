@@ -16,6 +16,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.core.app.NotificationManagerCompat
 import com.xp2z.backbeat.ui.BackbeatApp
 import com.xp2z.backbeat.ui.BackbeatTheme
+import com.xp2z.backbeat.ui.GuideSheet
+import androidx.compose.foundation.layout.Box
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -35,6 +37,7 @@ class MainActivity : ComponentActivity() {
     private var spotify: SpotifyController? = null
     private var scope: CoroutineScope? = null
     private val progressStyle = mutableStateOf(ProgressStyle.DEFAULT)
+    private val showGuide = mutableStateOf(false)
     private val display = ToyDisplay(style = { progressStyle.value }, sink = { frame.value = it; true })
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,29 +46,37 @@ class MainActivity : ComponentActivity() {
         settings = BackbeatSettings(this)
         Gesture.entries.forEach { actions[it] = settings.actionFor(it) }
         progressStyle.value = settings.progressStyle
+        if (!settings.guideSeen) {
+            showGuide.value = true
+            settings.guideSeen = true
+        }
 
         setContent {
             val state by spotifyState.collectAsState()
             BackbeatTheme {
-                BackbeatApp(
-                    spotify = state,
-                    frame = frame.value,
-                    hasAccess = hasAccess.value,
-                    actions = actions,
-                    progressStyle = progressStyle.value,
-                    onSelectStyle = {
-                        settings.progressStyle = it
-                        progressStyle.value = it
-                        display.redraw()
-                    },
-                    onGrantAccess = ::openNotificationAccessSettings,
-                    onOpenToys = ::openGlyphToysManager,
-                    onChangeAction = { gesture, action ->
-                        settings.setAction(gesture, action)
-                        actions[gesture] = action
-                    },
-                    onTip = ::openTipPage,
-                )
+                Box {
+                    BackbeatApp(
+                        spotify = state,
+                        frame = frame.value,
+                        hasAccess = hasAccess.value,
+                        actions = actions,
+                        progressStyle = progressStyle.value,
+                        onSelectStyle = {
+                            settings.progressStyle = it
+                            progressStyle.value = it
+                            display.redraw()
+                        },
+                        onGrantAccess = ::openNotificationAccessSettings,
+                        onOpenToys = ::openGlyphToysManager,
+                        onChangeAction = { gesture, action ->
+                            settings.setAction(gesture, action)
+                            actions[gesture] = action
+                        },
+                        onTip = ::openTipPage,
+                        onOpenGuide = { showGuide.value = true },
+                    )
+                    GuideSheet(visible = showGuide.value, onDismiss = { showGuide.value = false })
+                }
             }
         }
     }

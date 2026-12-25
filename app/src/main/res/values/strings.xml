@@ -49,6 +49,35 @@
     <string name="action_none">Off</string>
     <string name="controls_tap_hint">A quick tap always switches Glyph Toys.</string>
 
+    <!-- Guide -->
+    <string name="guide_button">How it works</string>
+    <string name="guide_next">Next</string>
+    <string name="guide_done">Got it</string>
+    <string name="guide_close">Close guide</string>
+    <string name="guide_setup_title">Set up in a minute</string>
+    <string name="guide_setup_1_title">Allow notification access</string>
+    <string name="guide_setup_1_body">Tap Allow under Setup and switch Backbeat on. Android needs this before an app may see another app’s media player.</string>
+    <string name="guide_setup_2_title">Add the Glyph Toy</string>
+    <string name="guide_setup_2_body">Open Settings → Glyph Interface → Glyph Toys (or tap Open under Setup) and turn on Backbeat.</string>
+    <string name="guide_setup_3_title">Switch to it</string>
+    <string name="guide_setup_3_body">Quick-tap the Glyph button on the back until Backbeat shows up, then play something in Spotify.</string>
+    <string name="guide_controls_title">Control it from the back</string>
+    <string name="guide_controls_tap">Quick tap</string>
+    <string name="guide_controls_tap_body">Switches Glyph Toys. Nothing OS handles this, so it can’t be changed.</string>
+    <string name="guide_controls_press_body">Hold 0.5–1.5 s. Play/Pause by default.</string>
+    <string name="guide_controls_long_body">Hold 1.5 s or more. Next song by default.</string>
+    <string name="guide_controls_shake_body">Two quick shakes. Off by default.</string>
+    <string name="guide_controls_note">Choose what each gesture does, and the progress style, right here in the app.</string>
+    <string name="guide_permissions_title">What Backbeat can access</string>
+    <string name="guide_perm_access_title">Notification access</string>
+    <string name="guide_perm_access_body">Needed to see Spotify’s song, cover and progress, and to send play, pause and skip. Backbeat never reads, stores or shows your notifications. You can turn it off any time in Settings.</string>
+    <string name="guide_perm_glyph_title">Glyph Matrix</string>
+    <string name="guide_perm_glyph_body">Lets Backbeat draw on the light matrix on the back and receive Glyph button presses while it is the active toy.</string>
+    <string name="guide_perm_motion_title">Motion sensor</string>
+    <string name="guide_perm_motion_body">Only used for the shake gesture, only while the toy is active and shake is on. Android doesn’t ask for a permission for this.</string>
+    <string name="guide_perm_none_title">Nothing else</string>
+    <string name="guide_perm_none_body">No internet, location, storage, contacts or account. No login, no tracking. Listening data never leaves your phone.</string>
+
     <string name="privacy_footer">No internet access. Nothing leaves your phone.</string>
     <string name="tip_action">Buy me a coffee</string>
     <string name="tip_url" translatable="false">https://ko-fi.com/xp2zzz</string>

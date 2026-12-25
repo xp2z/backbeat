@@ -68,6 +68,7 @@ fun BackbeatApp(
     onOpenToys: () -> Unit,
     onChangeAction: (Gesture, ControlAction) -> Unit,
     onTip: () -> Unit,
+    onOpenGuide: () -> Unit,
 ) {
     Column(
         Modifier
@@ -90,7 +91,10 @@ fun BackbeatApp(
         ProgressSection(progressStyle, onSelectStyle)
         Spacer(Modifier.height(28.dp))
 
-        SectionLabel(stringResource(R.string.section_setup))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { SectionLabel(stringResource(R.string.section_setup)) }
+            GuideButton(onOpenGuide)
+        }
         Column(
             Modifier
                 .fillMaxWidth()
@@ -133,6 +137,32 @@ fun BackbeatApp(
         )
         TipLink(onTip)
         Spacer(Modifier.height(20.dp))
+    }
+}
+
+/** Small, quiet text button with an info icon next to the Setup heading. */
+@Composable
+private fun GuideButton(onClick: () -> Unit) {
+    Row(
+        Modifier
+            .padding(bottom = 4.dp)
+            .clip(RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_info),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(14.dp),
+        )
+        Text(
+            stringResource(R.string.guide_button),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
