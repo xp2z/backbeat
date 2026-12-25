@@ -62,6 +62,10 @@ Backbeat has no internet, location, storage, contacts or account access.
 
 If you enjoy Backbeat, you can [buy me a coffee on Ko-fi](https://ko-fi.com/xp2zzz).
 
+## License
+
+[MIT](LICENSE). The Glyph Matrix SDK in `app/libs` belongs to Nothing and is covered by its own terms.
+
 ---
 
 Not affiliated with Nothing or Spotify.
