@@ -1,3 +1,8 @@
+// Release signing comes from the environment (GitHub Actions secrets), never from the repo.
+val signingKeystore: String? = providers.environmentVariable("SIGNING_KEYSTORE_PATH").orNull
+val releaseVersionName: String = providers.gradleProperty("versionName").orNull ?: "1.0.0"
+val releaseVersionCode: Int = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -13,14 +18,26 @@ android {
         applicationId = "com.xp2z.backbeat"
         minSdk = 35
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = releaseVersionCode
+        versionName = releaseVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (signingKeystore != null) {
+            create("release") {
+                storeFile = file(signingKeystore)
+                storePassword = providers.environmentVariable("SIGNING_STORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("SIGNING_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("SIGNING_KEY_PASSWORD").get()
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (signingKeystore != null) signingConfig = signingConfigs.getByName("release")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

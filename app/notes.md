@@ -89,5 +89,10 @@ Observed on 8 presses (0.8 s to 5.8 s) plus one short tap:
   display, or debounce, so the pause icon doesn't flicker on every skip.
 - The cover is null for about 150–300 ms after a skip, then arrives at 300x300.
 
+## Releases
+- `.github/workflows/release.yml` runs only on `v*.*.*` tags or by hand. It tests, builds a signed release APK and attaches `Backbeat-<version>.apk` to the GitHub release.
+- versionName comes from the tag (`v1.2.3` → `1.2.3`), and versionCode is `major*10000 + minor*100 + patch`.
+- Signing uses the repository secrets `SIGNING_KEYSTORE_BASE64`, `SIGNING_KEY_ALIAS`, `SIGNING_STORE_PASSWORD` and `SIGNING_KEY_PASSWORD`. The keystore stays outside the repo (back it up).
+
 ## Open Confirmations for User
 - Keep package `com.xp2z.backbeat` (or rename to `com.example.glyphdeck` per `agent.md`)?
