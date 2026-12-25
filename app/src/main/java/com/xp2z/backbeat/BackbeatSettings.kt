@@ -2,6 +2,7 @@ package com.xp2z.backbeat
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 
 /** The physical inputs the toy understands. */
 enum class Gesture { PRESS, LONG_PRESS, SHAKE }
@@ -21,7 +22,7 @@ class BackbeatSettings(context: Context) {
     }
 
     fun setAction(gesture: Gesture, action: ControlAction) {
-        prefs.edit().putString(key(gesture), action.name).apply()
+        prefs.edit { putString(key(gesture), action.name) }
     }
 
     var progressStyle: ProgressStyle
@@ -29,12 +30,12 @@ class BackbeatSettings(context: Context) {
             val stored = prefs.getString(KEY_PROGRESS_STYLE, null)
             return ProgressStyle.entries.firstOrNull { it.name == stored } ?: ProgressStyle.DEFAULT
         }
-        set(value) = prefs.edit().putString(KEY_PROGRESS_STYLE, value.name).apply()
+        set(value) = prefs.edit { putString(KEY_PROGRESS_STYLE, value.name) }
 
     /** Whether the guide was opened at least once (it opens by itself on first launch). */
     var guideSeen: Boolean
         get() = prefs.getBoolean(KEY_GUIDE_SEEN, false)
-        set(value) = prefs.edit().putBoolean(KEY_GUIDE_SEEN, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_GUIDE_SEEN, value) }
 
     companion object {
         private const val PREFS_NAME = "controls"

@@ -2,7 +2,6 @@ package com.xp2z.backbeat
 
 import android.content.ComponentName
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
@@ -14,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import com.xp2z.backbeat.ui.BackbeatApp
 import com.xp2z.backbeat.ui.BackbeatTheme
 import com.xp2z.backbeat.ui.GuideSheet
@@ -115,7 +115,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openTipPage() {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.tip_url)))
+        val intent = Intent(Intent.ACTION_VIEW, getString(R.string.tip_url).toUri())
         runCatching { startActivity(intent) }
             .onFailure { Toast.makeText(this, R.string.tip_unavailable, Toast.LENGTH_SHORT).show() }
     }
