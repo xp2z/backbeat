@@ -1,0 +1,2 @@
+* Smaller, cleaner APK: no embedded Google dependency metadata
+* Build fetches Nothing's Glyph Matrix SDK from its official source instead of bundling it in the repository
