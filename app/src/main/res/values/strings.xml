@@ -4,5 +4,12 @@
     <string name="toy_summary">Shows Spotify playback on the Glyph Matrix and controls songs with the Glyph button.</string>
     <string name="open_toys_manager">Open Glyph Toys Manager</string>
     <string name="toys_manager_unavailable">Glyph Toys Manager is only available on compatible Nothing devices.</string>
-    <string name="milestone_1_instructions">Milestone 1: Enable Backbeat in Settings → Glyph Interface → Glyph Toys, then short-press the Glyph button on the back of your Nothing Phone (3) to view the static icon.</string>
+    <string name="setup_instructions">1. Grant notification access so Backbeat can see Spotify\'s media session. 2. Enable Backbeat in Settings → Glyph Interface → Glyph Toys.</string>
+    <string name="grant_notification_access">Grant notification access</string>
+    <string name="notification_access_granted">Notification access: granted</string>
+    <string name="notification_access_missing">Notification access: missing</string>
+    <string name="spotify_no_access">Spotify: needs notification access</string>
+    <string name="spotify_not_running">Spotify: not running</string>
+    <string name="spotify_playing">Spotify: playing %1$s by %2$s</string>
+    <string name="spotify_paused">Spotify: paused, %1$s by %2$s</string>
 </resources>

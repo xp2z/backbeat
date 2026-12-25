@@ -3,12 +3,14 @@
 ## Current Status
 - **Milestone 1 (Static Glyph Toy):** Built, unit-tested, and deployed to Nothing Phone (3) (`Nothing A024`) via Wireless Debugging.
 - **Milestone 2 (Log button events):** Done and verified on hardware 2026-12-25 (Logcat tag `GlyphDeckEvents`). See results below.
-- **Next Up — Milestone 3:** Read Spotify's song and playback state.
+- **Milestone 3 (Read Spotify state):** `MediaListenerService` + `SpotifyController` (StateFlow) implemented; the toy logs state under Logcat tag `GlyphDeckSpotify`, and MainActivity shows access status plus a live Spotify line. Builds; awaiting hardware test.
+- **Next Up — Milestone 4:** Play/pause and next song.
 
 ## Environment & Device Notes
 - **Physical Device:** Nothing Phone (3), model `A024` (`Glyph.DEVICE_23112`).
 - **Deployment Tip:** Avoid USB ADB through the ThinkPad Thunderbolt 3 Dock (`3e:00.0`) with default `libusb`, as Linux `swiotlb` rejects >256 KB USB bulk transfers. Use **Wireless Debugging**, a **built-in laptop USB port**, or Android Studio's **Native** ADB USB backend.
 - **Project Config:** Package `com.xp2z.backbeat`, `minSdk = 35`, `targetSdk = 36`, `compileSdk = 37` (only `android-37.0` is installed in `~/Android/Sdk/platforms`).
+- **Coroutines:** `kotlinx-coroutines-android` 1.6.4 is already pulled in transitively by appcompat; used for `StateFlow`/`MainScope` without adding a dependency.
 - **Dependencies Rule:** Only `app/libs/glyph-matrix-sdk-2.0.aar` is added so far. Ask the user before adding any dependencies (including Jetpack Compose BOM / Material3 for Milestone 6).
 
 ## Verified `glyph-matrix-sdk-2.0.aar` Details
