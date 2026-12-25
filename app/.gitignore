@@ -1,1 +1,3 @@
 /build
+# Nothing Glyph Matrix SDK: downloaded at build time (closed source, not redistributed)
+/libs/*.aar

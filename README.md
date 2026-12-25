@@ -67,7 +67,8 @@ Backbeat has no internet, location, storage, contacts or account access.
 ./gradlew testDebugUnitTest    # unit tests
 ```
 
-- Kotlin, Jetpack Compose, minSdk 35, targetSdk 36. Uses the [Glyph Matrix Developer Kit](https://github.com/Nothing-Developer-Programme/GlyphMatrix-Developer-Kit) (`app/libs`).
+- Kotlin, Jetpack Compose, minSdk 35, targetSdk 36.
+- Uses Nothing's closed-source [Glyph Matrix SDK](https://github.com/Nothing-Developer-Programme/GlyphMatrix-Developer-Kit). It is not part of this repository: the build downloads it from Nothing's repository (pinned commit, SHA-256 checked) into `app/libs/`.
 - Releases are built by GitHub Actions when a `v*.*.*` tag is pushed (or started by hand). The workflow signs the APK and attaches it to the release.
 
 ## Support
@@ -76,7 +77,7 @@ If you enjoy Backbeat, you can [buy me a coffee on Ko-fi](https://ko-fi.com/xp2z
 
 ## License
 
-[MIT](LICENSE). The Glyph Matrix SDK in `app/libs` belongs to Nothing and is covered by its own terms.
+[MIT](LICENSE). The Glyph Matrix SDK is not included. It belongs to Nothing and is covered by Nothing's own license, which applies to the built app.
 
 ---
 

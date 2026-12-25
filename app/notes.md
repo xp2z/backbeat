@@ -17,7 +17,7 @@
 - **Deployment Tip:** Avoid USB ADB through the ThinkPad Thunderbolt 3 Dock (`3e:00.0`) with default `libusb`, as Linux `swiotlb` rejects >256 KB USB bulk transfers. Use **Wireless Debugging**, a **built-in laptop USB port**, or Android Studio's **Native** ADB USB backend.
 - **Project Config:** Package `com.xp2z.backbeat`, `minSdk = 35`, `targetSdk = 36`, `compileSdk = 37` (only `android-37.0` is installed in `~/Android/Sdk/platforms`).
 - **Coroutines:** `kotlinx-coroutines-android` comes in transitively through Compose and is used for `StateFlow` and `MainScope`.
-- **Dependencies:** Glyph SDK aar, core-ktx, and Jetpack Compose (approved 2026-12-25): Compose BOM **2026.09.00** (Compose 1.12.1, Material3 1.4.0), activity-compose 1.13.1, Compose compiler plugin 2.2.10 (matches AGP's Kotlin). appcompat + material were removed. BOM 2026.11+ (Compose 1.13) needs compileSdk 37.1, which is not installed. Ask before adding anything else.
+- **Dependencies:** Glyph SDK aar (downloaded by the `downloadGlyphSdk` task from Nothing's repo, commit a65d8e1, SHA-256 checked, git-ignored), core-ktx, and Jetpack Compose (approved 2026-12-25): Compose BOM **2026.09.00** (Compose 1.12.1, Material3 1.4.0), activity-compose 1.13.1, Compose compiler plugin 2.2.10 (matches AGP's Kotlin). appcompat + material were removed. BOM 2026.11+ (Compose 1.13) needs compileSdk 37.1, which is not installed. Ask before adding anything else.
 
 ## Verified `glyph-matrix-sdk-2.0.aar` Details
 - **Matrix Geometry & Brightness:**
