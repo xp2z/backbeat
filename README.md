@@ -1,5 +1,8 @@
 # Backbeat
 
+[![Latest release](https://img.shields.io/github/v/release/xp2z/backbeat?label=release)](https://github.com/xp2z/backbeat/releases/latest)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/xp2zzz)
+
 A Glyph Toy for the **Nothing Phone (3)** that shows what Spotify is playing on the Glyph Matrix and lets you control it with the Glyph button on the back.
 
 <p align="center">
