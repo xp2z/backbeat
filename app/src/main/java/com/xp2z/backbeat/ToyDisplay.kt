@@ -90,41 +90,47 @@ class ToyDisplay(private val sink: (IntArray) -> Boolean) {
         val pausedFor = pausedSinceMs?.let { now - it }
         val showPause = pausedFor != null && pausedFor >= PAUSE_DEBOUNCE_MS
         val advancing = pausedFor == null
-        val progress = active.position?.let {
+        val ring = active.position?.let {
             val pos = PlaybackProgress.currentPositionMs(it, advancing, now, duration)
             PlaybackProgress.fraction(pos, duration)
-        }
+        }?.let { MatrixRenderer.Ring(it, if (showPause) null else pulseAt(now)) }
 
         val text = scrollText
         if (text != null) {
             if (scrollOffset < MatrixRenderer.scrollLength(text)) {
-                return MatrixRenderer.renderText(text, scrollOffset, progress) to FRAME_MS
+                return MatrixRenderer.renderText(text, scrollOffset, ring) to FRAME_MS
             }
             scrollText = null
         }
 
-        if (showPause) return MatrixRenderer.renderPause(progress) to null
+        if (showPause) return MatrixRenderer.renderPause(ring) to null
 
         val luminance = coverLuminance
         val frame = if (luminance != null) {
-            MatrixRenderer.renderCover(luminance, progress)
+            MatrixRenderer.renderCover(luminance, ring)
         } else {
-            MatrixRenderer.renderNoteWithRing(progress)
+            MatrixRenderer.renderNoteWithRing(ring)
         }
         val next = when {
             pausedFor != null -> PAUSE_DEBOUNCE_MS - pausedFor
-            progress != null -> PROGRESS_TICK_MS
+            ring != null -> FRAME_MS
             else -> null
         }
         return frame to next
+    }
+
+    /** 0..1 sine breath, eased so it lingers at the bright end. */
+    private fun pulseAt(now: Long): Float {
+        val phase = (now % PULSE_PERIOD_MS).toFloat() / PULSE_PERIOD_MS
+        return (0.5f + 0.5f * kotlin.math.sin(phase * 2 * Math.PI.toFloat()))
     }
 
     private companion object {
         /** About 10 fps, the upper limit from agent.md. */
         const val FRAME_MS = 100L
         const val SCROLL_STEP_PX = 1
-        /** Ring has ~70 LEDs, so a 1 s check is plenty; unchanged frames are not sent. */
-        const val PROGRESS_TICK_MS = 1_000L
+        /** One slow breath of the comet head while playing. */
+        const val PULSE_PERIOD_MS = 2_400L
         /** Seeks and skips briefly report non-playing states; don't flash the pause icon. */
         const val PAUSE_DEBOUNCE_MS = 300L
         val PAUSED_CODES = setOf(

@@ -2,6 +2,7 @@ package com.xp2z.backbeat
 
 import kotlin.math.PI
 import kotlin.math.atan2
+import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /**
@@ -11,12 +12,22 @@ import kotlin.math.roundToInt
  */
 object MatrixRenderer {
 
+    /**
+     * Progress ring look. [progress] is 0..1. [pulse] 0..1 makes the comet head
+     * breathe while playing; null draws it static (paused).
+     */
+    data class Ring(val progress: Float, val pulse: Float? = null)
+
     const val MATRIX_SIZE = 25
     const val MATRIX_CELL_COUNT = MATRIX_SIZE * MATRIX_SIZE
     const val MAX_BRIGHTNESS = 4095
 
     /** Dim brightness for the unplayed part of the progress ring. */
-    const val RING_TRACK_BRIGHTNESS = 300
+    const val RING_TRACK_BRIGHTNESS = 220
+    /** Brightness at the start of the played trail; it ramps up towards the head. */
+    const val RING_TAIL_BRIGHTNESS = 650
+    /** Number of LEDs behind the head that form the bright, breathing comet. */
+    private const val COMET_LENGTH = 4
 
     /** The cover is sampled into a COVER_SIZE x COVER_SIZE square centred on the matrix. */
     const val COVER_SIZE = 21
@@ -72,21 +83,21 @@ object MatrixRenderer {
     }
 
     /** Playing without a usable cover: note icon inside the progress ring. */
-    fun renderNoteWithRing(progress: Float?): IntArray {
+    fun renderNoteWithRing(ring: Ring?): IntArray {
         val frame = IntArray(MATRIX_CELL_COUNT)
         drawNote(frame, MAX_BRIGHTNESS)
-        drawRing(frame, progress)
+        drawRing(frame, ring)
         return frame
     }
 
     /** Two pause bars, plus the ring frozen at the paused position. */
-    fun renderPause(progress: Float?): IntArray {
+    fun renderPause(ring: Ring?): IntArray {
         val frame = IntArray(MATRIX_CELL_COUNT)
         for (row in 8..16) {
             for (col in 8..10) setPixel(frame, row, col, MAX_BRIGHTNESS)
             for (col in 14..16) setPixel(frame, row, col, MAX_BRIGHTNESS)
         }
-        drawRing(frame, progress)
+        drawRing(frame, ring)
         return frame
     }
 
@@ -95,7 +106,7 @@ object MatrixRenderer {
      * row-major. It is contrast-stretched and quantized to a few levels so it
      * reads as shapes instead of noise.
      */
-    fun renderCover(luminance: IntArray, progress: Float?): IntArray {
+    fun renderCover(luminance: IntArray, ring: Ring?): IntArray {
         val frame = IntArray(MATRIX_CELL_COUNT)
         val levels = simplifyCover(luminance)
         for (r in 0 until COVER_SIZE) {
@@ -105,12 +116,12 @@ object MatrixRenderer {
                 if (isInner(row, col)) frame[row * MATRIX_SIZE + col] = levels[r * COVER_SIZE + c]
             }
         }
-        drawRing(frame, progress)
+        drawRing(frame, ring)
         return frame
     }
 
     /** One step of the title scroll: text enters at the right edge when [offset] is 0. */
-    fun renderText(normalizedText: String, offset: Int, progress: Float?): IntArray {
+    fun renderText(normalizedText: String, offset: Int, ring: Ring?): IntArray {
         val frame = IntArray(MATRIX_CELL_COUNT)
         for (y in 0 until MatrixFont.HEIGHT) {
             val row = TEXT_TOP + y
@@ -121,16 +132,44 @@ object MatrixRenderer {
                 }
             }
         }
-        drawRing(frame, progress)
+        drawRing(frame, ring)
         return frame
     }
 
     /** Number of scroll steps (in pixels) until the text has fully left on the left. */
     fun scrollLength(normalizedText: String): Int = MATRIX_SIZE + MatrixFont.widthOf(normalizedText)
 
-    /** How many ring LEDs to light for [progress] in 0..1. */
-    fun litRingCount(progress: Float): Int =
-        (progress.coerceIn(0f, 1f) * RING.size).roundToInt()
+    /** Ring LED brightness at [index] for [ring]. Public for tests and the in-app preview. */
+    fun ringBrightness(ring: Ring, index: Int): Int {
+        val n = RING.size
+        val head = ring.progress.coerceIn(0f, 1f) * n
+        val full = floor(head).toInt()
+        val frac = head - full
+        val breath = ring.pulse?.let { 0.72f + 0.28f * it.coerceIn(0f, 1f) } ?: 1f
+        return when {
+            index < full -> trail(index, full, breath)
+            index == full && full < n -> {
+                // Sub-pixel head: the next LED fades in as the song advances, so the
+                // ring grows smoothly instead of jumping one LED every few seconds.
+                val peak = trail(index, full + 1, breath)
+                (RING_TRACK_BRIGHTNESS + frac * (peak - RING_TRACK_BRIGHTNESS)).roundToInt()
+            }
+            else -> RING_TRACK_BRIGHTNESS
+        }
+    }
+
+    /** Comet trail: dim at the start, rising to full brightness at the head. */
+    private fun trail(index: Int, lit: Int, breath: Float): Int {
+        val fromHead = lit - 1 - index
+        if (fromHead < COMET_LENGTH) {
+            val glow = 1f - fromHead * 0.12f
+            return (MAX_BRIGHTNESS * glow * breath).roundToInt().coerceIn(0, MAX_BRIGHTNESS)
+        }
+        val t = (index + 1f) / lit
+        return (RING_TAIL_BRIGHTNESS + (TRAIL_TOP - RING_TAIL_BRIGHTNESS) * t * t).roundToInt()
+    }
+
+    private const val TRAIL_TOP = 2600
 
     internal fun simplifyCover(luminance: IntArray): IntArray {
         require(luminance.size == COVER_SIZE * COVER_SIZE)
@@ -156,12 +195,9 @@ object MatrixRenderer {
 
     private const val MIN_COVER_CONTRAST = 24
 
-    private fun drawRing(frame: IntArray, progress: Float?) {
-        if (progress == null) return
-        val lit = litRingCount(progress)
-        RING.forEachIndexed { i, index ->
-            frame[index] = if (i < lit) MAX_BRIGHTNESS else RING_TRACK_BRIGHTNESS
-        }
+    private fun drawRing(frame: IntArray, ring: Ring?) {
+        if (ring == null) return
+        RING.forEachIndexed { i, index -> frame[index] = ringBrightness(ring, i) }
     }
 
     private fun drawNote(frame: IntArray, brightness: Int) {

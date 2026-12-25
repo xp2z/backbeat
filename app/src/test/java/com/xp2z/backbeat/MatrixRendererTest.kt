@@ -71,25 +71,50 @@ class MatrixRendererTest {
         ring.forEach { assertTrue(MatrixRenderer.isWithinCircle(it / 25, it % 25)) }
     }
 
+    private val track = MatrixRenderer.RING_TRACK_BRIGHTNESS
+
     @Test
-    fun litRingCount_matchesProgress() {
+    fun ring_emptyAtStartAndFullAtEnd() {
         val n = MatrixRenderer.RING.size
-        assertEquals(0, MatrixRenderer.litRingCount(0f))
-        assertEquals(n, MatrixRenderer.litRingCount(1f))
-        assertEquals(n, MatrixRenderer.litRingCount(1.5f))
-        assertEquals(0, MatrixRenderer.litRingCount(-1f))
-        assertEquals(Math.round(n / 2f), MatrixRenderer.litRingCount(0.5f))
+        val empty = MatrixRenderer.Ring(0f)
+        (0 until n).forEach { assertEquals(track, MatrixRenderer.ringBrightness(empty, it)) }
+        val full = MatrixRenderer.Ring(1f)
+        (0 until n).forEach { assertTrue(MatrixRenderer.ringBrightness(full, it) > track) }
+        assertEquals(MatrixRenderer.MAX_BRIGHTNESS, MatrixRenderer.ringBrightness(full, n - 1))
     }
 
     @Test
-    fun ringShowsPlayedAndUnplayedParts() {
-        val frame = MatrixRenderer.renderPause(0.5f)
-        val ring = MatrixRenderer.RING
-        val lit = MatrixRenderer.litRingCount(0.5f)
-        assertEquals(MatrixRenderer.MAX_BRIGHTNESS, frame[ring[0]])
-        assertEquals(MatrixRenderer.MAX_BRIGHTNESS, frame[ring[lit - 1]])
-        assertEquals(MatrixRenderer.RING_TRACK_BRIGHTNESS, frame[ring[lit]])
-        assertEquals(MatrixRenderer.RING_TRACK_BRIGHTNESS, frame[ring.last()])
+    fun ring_trailRisesTowardsHead() {
+        val ring = MatrixRenderer.Ring(0.75f)
+        val head = (0.75f * MatrixRenderer.RING.size).toInt()
+        var previous = 0
+        for (i in 0 until head) {
+            val b = MatrixRenderer.ringBrightness(ring, i)
+            assertTrue("led $i: $b < $previous", b >= previous)
+            previous = b
+        }
+        assertEquals(MatrixRenderer.MAX_BRIGHTNESS, MatrixRenderer.ringBrightness(ring, head - 1))
+        assertEquals(track, MatrixRenderer.ringBrightness(ring, head + 1))
+    }
+
+    @Test
+    fun ring_headFadesInSmoothly() {
+        val n = MatrixRenderer.RING.size
+        // Head LED 10 as the progress moves through its slot (10.1, 10.5, 10.9 LEDs).
+        val start = MatrixRenderer.ringBrightness(MatrixRenderer.Ring(10.1f / n), 10)
+        val mid = MatrixRenderer.ringBrightness(MatrixRenderer.Ring(10.5f / n), 10)
+        val almost = MatrixRenderer.ringBrightness(MatrixRenderer.Ring(10.9f / n), 10)
+        assertTrue("$start < $mid < $almost", start in track until mid && mid < almost)
+        assertEquals(track, MatrixRenderer.ringBrightness(MatrixRenderer.Ring(10.9f / n), 11))
+    }
+
+    @Test
+    fun ring_pulseOnlyDimsTheComet() {
+        val dim = MatrixRenderer.Ring(0.5f, pulse = 0f)
+        val bright = MatrixRenderer.Ring(0.5f, pulse = 1f)
+        val head = (0.5f * MatrixRenderer.RING.size).toInt() - 1
+        assertTrue(MatrixRenderer.ringBrightness(dim, head) < MatrixRenderer.ringBrightness(bright, head))
+        assertEquals(MatrixRenderer.ringBrightness(dim, 0), MatrixRenderer.ringBrightness(bright, 0))
     }
 
     @Test
@@ -101,12 +126,12 @@ class MatrixRendererTest {
     @Test
     fun allFramesStayInsideCircle() {
         val gradient = IntArray(21 * 21) { (it % 21) * 12 }
-        assertInsideCircle(MatrixRenderer.renderCover(gradient, 0.3f))
-        assertInsideCircle(MatrixRenderer.renderPause(0.7f))
-        assertInsideCircle(MatrixRenderer.renderNoteWithRing(0.1f))
+        assertInsideCircle(MatrixRenderer.renderCover(gradient, MatrixRenderer.Ring(0.3f, 0.5f)))
+        assertInsideCircle(MatrixRenderer.renderPause(MatrixRenderer.Ring(0.7f)))
+        assertInsideCircle(MatrixRenderer.renderNoteWithRing(MatrixRenderer.Ring(0.1f, 1f)))
         val text = MatrixFont.normalize("Dear Santa")
         for (offset in 0..MatrixRenderer.scrollLength(text)) {
-            assertInsideCircle(MatrixRenderer.renderText(text, offset, 0.4f))
+            assertInsideCircle(MatrixRenderer.renderText(text, offset, MatrixRenderer.Ring(0.4f)))
         }
     }
 
