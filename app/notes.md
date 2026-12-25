@@ -6,14 +6,16 @@
 - **Milestone 3 (Read Spotify state):** `MediaListenerService` + `SpotifyController` (StateFlow) implemented; the toy logs state under Logcat tag `GlyphDeckSpotify`, and MainActivity shows access status plus a live Spotify line. Verified on hardware 2026-12-25 (see results below).
 - **Milestone 4 (Play/pause + next):** `GestureDetector` (pure, unit-tested) maps release timing to actions; `SpotifyController.playPause()/next()` check live supported actions first. Logcat tag `GlyphDeckEvents` logs `action=... sent=...`. Verified on hardware 2026-12-25 (see results below).
 - **Milestone 5 (Display):** `ToyDisplay` picks the frame; `MatrixRenderer` draws the cover (21x21, contrast-stretched to 4 levels) inside a perimeter progress ring, the pause icon (300 ms debounce, BUFFERING counts as playing), the idle icon, and a one-time 5x7 title scroll (`MatrixFont`, 1 px per 100 ms) on song change. Frames are only sent when they differ. Builds; awaiting hardware test.
-- **Next Up — Milestone 6:** Setup screen, settings and shake.
+- **Milestone 5 polish:** progress ring is now a breathing comet (sub-pixel head, 10 fps while playing).
+- **Milestone 6 (Setup screen, settings, shake):** Compose UI (`ui/`), `ControlSettings` (press / long press / shake → play-pause, next, previous, off), `ShakeDetector` + `ShakeSensor`, new adaptive icon. Builds; awaiting hardware test.
+- **Next Up — Milestone 7:** Edge cases, unit tests and cleanup.
 
 ## Environment & Device Notes
 - **Physical Device:** Nothing Phone (3), model `A024` (`Glyph.DEVICE_23112`).
 - **Deployment Tip:** Avoid USB ADB through the ThinkPad Thunderbolt 3 Dock (`3e:00.0`) with default `libusb`, as Linux `swiotlb` rejects >256 KB USB bulk transfers. Use **Wireless Debugging**, a **built-in laptop USB port**, or Android Studio's **Native** ADB USB backend.
 - **Project Config:** Package `com.xp2z.backbeat`, `minSdk = 35`, `targetSdk = 36`, `compileSdk = 37` (only `android-37.0` is installed in `~/Android/Sdk/platforms`).
-- **Coroutines:** `kotlinx-coroutines-android` 1.6.4 is already pulled in transitively by appcompat; used for `StateFlow`/`MainScope` without adding a dependency.
-- **Dependencies Rule:** Only `app/libs/glyph-matrix-sdk-2.0.aar` is added so far. Ask the user before adding any dependencies (including Jetpack Compose BOM / Material3 for Milestone 6).
+- **Coroutines:** `kotlinx-coroutines-android` comes in transitively through Compose and is used for `StateFlow` and `MainScope`.
+- **Dependencies:** Glyph SDK aar, core-ktx, and Jetpack Compose (approved 2026-12-25): Compose BOM **2026.09.00** (Compose 1.12.1, Material3 1.4.0), activity-compose 1.13.1, Compose compiler plugin 2.2.10 (matches AGP's Kotlin). appcompat + material were removed. BOM 2026.11+ (Compose 1.13) needs compileSdk 37.1, which is not installed. Ask before adding anything else.
 
 ## Verified `glyph-matrix-sdk-2.0.aar` Details
 - **Matrix Geometry & Brightness:**
@@ -88,4 +90,3 @@ Observed on 8 presses (0.8 s to 5.8 s) plus one short tap:
 
 ## Open Confirmations for User
 - Keep package `com.xp2z.backbeat` (or rename to `com.example.glyphdeck` per `agent.md`)?
-- Approve adding official Jetpack Compose dependencies later when building `MainActivity` UI in Milestone 6?

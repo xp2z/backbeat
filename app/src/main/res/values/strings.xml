@@ -2,14 +2,37 @@
     <string name="app_name">Backbeat</string>
     <string name="toy_name">Backbeat</string>
     <string name="toy_summary">Shows Spotify playback on the Glyph Matrix and controls songs with the Glyph button.</string>
-    <string name="open_toys_manager">Open Glyph Toys Manager</string>
-    <string name="toys_manager_unavailable">Glyph Toys Manager is only available on compatible Nothing devices.</string>
-    <string name="setup_instructions">1. Grant notification access so Backbeat can see Spotify\'s media session. 2. Enable Backbeat in Settings → Glyph Interface → Glyph Toys.</string>
-    <string name="grant_notification_access">Grant notification access</string>
-    <string name="notification_access_granted">Notification access: granted</string>
-    <string name="notification_access_missing">Notification access: missing</string>
-    <string name="spotify_no_access">Spotify: needs notification access</string>
-    <string name="spotify_not_running">Spotify: not running</string>
-    <string name="spotify_playing">Spotify: playing %1$s by %2$s</string>
-    <string name="spotify_paused">Spotify: paused, %1$s by %2$s</string>
+    <string name="toys_manager_unavailable">Glyph Toys are only available on compatible Nothing devices.</string>
+
+    <!-- Now playing -->
+    <string name="now_playing_idle">Spotify isn’t playing</string>
+    <string name="now_playing_no_access">Allow notification access to see Spotify</string>
+    <string name="now_playing_paused">Paused</string>
+    <string name="preview_description">Live preview of the Glyph Matrix</string>
+
+    <!-- Setup -->
+    <string name="section_setup">Setup</string>
+    <string name="setup_access_title">Notification access</string>
+    <string name="setup_access_body">Lets Backbeat see Spotify’s player. Notifications are never read.</string>
+    <string name="setup_access_done">Allowed</string>
+    <string name="setup_access_action">Allow</string>
+    <string name="setup_toy_title">Glyph Toy</string>
+    <string name="setup_toy_body">Select Backbeat in Glyph Toys, then press the Glyph button to switch to it.</string>
+    <string name="setup_toy_action">Open</string>
+
+    <!-- Controls -->
+    <string name="section_controls">Controls</string>
+    <string name="gesture_press">Press</string>
+    <string name="gesture_press_hint">Hold 0.5–1.5 s</string>
+    <string name="gesture_long_press">Long press</string>
+    <string name="gesture_long_press_hint">Hold 1.5 s or more</string>
+    <string name="gesture_shake">Shake</string>
+    <string name="gesture_shake_hint">Two quick shakes while the toy is active</string>
+    <string name="action_play_pause">Play/Pause</string>
+    <string name="action_next">Next</string>
+    <string name="action_previous">Previous</string>
+    <string name="action_none">Off</string>
+    <string name="controls_tap_hint">A quick tap always switches Glyph Toys.</string>
+
+    <string name="privacy_footer">No internet access. Nothing leaves your phone.</string>
 </resources>
