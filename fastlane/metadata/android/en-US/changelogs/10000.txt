@@ -1,0 +1,5 @@
+First release.
+* Cover, pause icon and scrolling title on the Glyph Matrix
+* Six progress styles, four of them full-matrix
+* Glyph button controls: press, long press and optional shake, each configurable
+* Minimal app with live matrix preview, light/dark mode and a setup guide

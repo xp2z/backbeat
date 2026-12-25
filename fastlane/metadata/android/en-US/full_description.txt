@@ -1,0 +1,30 @@
+Backbeat is a Glyph Toy for the <b>Nothing Phone (3)</b>. It shows what is playing on the Glyph Matrix on the back of the phone and lets you control playback with the Glyph button.
+
+<b>On the matrix</b>
+<ul>
+<li>A simplified album cover while playing, a pause icon when paused</li>
+<li>The song title scrolls once when the song changes</li>
+<li>Six progress styles: Comet, Ring, Liquid, Sweep, Ripple and Dissolve (the last four use the whole matrix)</li>
+</ul>
+
+<b>Controls</b>
+<ul>
+<li>Press (0.5–1.5 s): play/pause</li>
+<li>Long press (1.5 s or more): next song</li>
+<li>Shake (optional): previous song</li>
+<li>Each gesture can be set to play/pause, next, previous or off</li>
+</ul>
+
+<b>Players</b>
+Spotify is the default. As an experimental option Backbeat can follow any media app, such as Apple Music, YouTube Music, Audible or podcast apps.
+
+<b>Privacy</b>
+No internet permission, no account, no tracking. Backbeat needs notification access only to see the media player; it never reads, stores or shows your notifications, and works with every notification type unchecked.
+
+<b>Requirements</b>
+<ul>
+<li>Nothing Phone (3) (the only phone with Glyph Toys and the 25×25 Glyph Matrix)</li>
+<li>Spotify, or another media app in experimental mode</li>
+</ul>
+
+Backbeat uses Nothing's Glyph Matrix SDK, which is closed source.

@@ -1,0 +1,3 @@
+* New: follow any media app (experimental), e.g. Apple Music, YouTube Music, Audible or podcast apps
+* The app name is shown for players other than Spotify
+* Better titles, authors and covers for audiobook and podcast apps
