@@ -2,8 +2,8 @@
 
 ## Current Status
 - **Milestone 1 (Static Glyph Toy):** Built, unit-tested, and deployed to Nothing Phone (3) (`Nothing A024`) via Wireless Debugging.
-- **Milestone 2 (Log button events):** Implemented in `GlyphDeckToyService.logMessage` (Logcat tag `GlyphDeckEvents`). Builds; awaiting hardware test.
-- **Next Up — Milestone 3:** Read Spotify's song and playback state (after M2 timings are confirmed).
+- **Milestone 2 (Log button events):** Done and verified on hardware 2026-12-25 (Logcat tag `GlyphDeckEvents`). See results below.
+- **Next Up — Milestone 3:** Read Spotify's song and playback state.
 
 ## Environment & Device Notes
 - **Physical Device:** Nothing Phone (3), model `A024` (`Glyph.DEVICE_23112`).
@@ -39,6 +39,18 @@
    - Monotonic timestamps (`SystemClock.elapsedRealtime()`) for `action_down`, `change`, and `action_up`, plus hold duration (`up - down` ms).
    - Do not trigger actions yet; observe real hardware event order and timing across `<500 ms`, `500–1499 ms`, and `>=1500 ms` presses.
 3. Run `./gradlew assembleDebug` and stop for hardware testing + Logcat inspection.
+
+## Milestone 2 Hardware Results (2026-12-25, Nothing Phone (3))
+Observed on 8 presses (0.8 s to 5.8 s) plus one short tap:
+- Every message has `what=1`, `arg1=0`, `arg2=0`. The bundle has only `data=<event>`. No `aod` events were seen.
+- Order on a held press: `action_down`, then `change` at **498–507 ms** (only while still held), then `action_up` on release.
+  So `change` is the system's long-press signal at about 500 ms. It fires once per press, even on a 5.8 s hold.
+- **Short tap (< 500 ms):** only `action_down` arrives. About 270 ms later the toy gets `onUnbind`
+  because the system switches to the next toy. No `action_up` and no `change`. Acting only on `action_up` is safe.
+- Hold durations measured from down to up are accurate (for example 820 ms, 907 ms, 1712 ms, 4472 ms, 5815 ms).
+- **Thresholds:** keep 500 ms (it matches the system's `change`) and 1500 ms. Any press that reaches `action_up`
+  is already 500 ms or longer, but GestureDetector should still ignore anything under 500 ms to be safe.
+- Unbinding while the button is held is normal (a short tap). Clear the pending press state on unbind. This is already done.
 
 ## Open Confirmations for User
 - Keep package `com.xp2z.backbeat` (or rename to `com.example.glyphdeck` per `agent.md`)?
