@@ -2,6 +2,7 @@ package com.xp2z.backbeat
 
 import android.content.ComponentName
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
@@ -63,6 +64,7 @@ class MainActivity : ComponentActivity() {
                         settings.setAction(gesture, action)
                         actions[gesture] = action
                     },
+                    onTip = ::openTipPage,
                 )
             }
         }
@@ -99,6 +101,12 @@ class MainActivity : ComponentActivity() {
             .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, component.flattenToString())
         runCatching { startActivity(detail) }
             .recoverCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+    }
+
+    private fun openTipPage() {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.tip_url)))
+        runCatching { startActivity(intent) }
+            .onFailure { Toast.makeText(this, R.string.tip_unavailable, Toast.LENGTH_SHORT).show() }
     }
 
     private fun openGlyphToysManager() {

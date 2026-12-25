@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xp2z.backbeat.ControlAction
@@ -57,6 +58,7 @@ fun BackbeatApp(
     onGrantAccess: () -> Unit,
     onOpenToys: () -> Unit,
     onChangeAction: (Gesture, ControlAction) -> Unit,
+    onTip: () -> Unit,
 ) {
     Column(
         Modifier
@@ -120,7 +122,32 @@ fun BackbeatApp(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(28.dp))
+        TipLink(onTip)
+        Spacer(Modifier.height(20.dp))
+    }
+}
+
+/** Deliberately quiet: one line of small text, the action only slightly stronger. */
+@Composable
+private fun TipLink(onClick: () -> Unit) {
+    Row(
+        Modifier
+            .padding(top = 6.dp)
+            .clip(RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            stringResource(R.string.tip_prompt),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            stringResource(R.string.tip_action),
+            style = MaterialTheme.typography.bodySmall.copy(textDecoration = TextDecoration.Underline),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
