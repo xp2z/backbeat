@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.onEach
  * renders the static icon when selected, and cleans up on unbind.
  * Milestone 3: logs Spotify's song and playback state while bound.
  * Milestone 4: Glyph button controls play/pause and next song via [GestureDetector].
+ * Milestone 5: [ToyDisplay] draws cover, progress ring, pause icon and title scroll.
  */
 class GlyphDeckToyService : Service() {
 
@@ -42,6 +43,7 @@ class GlyphDeckToyService : Service() {
     private var isMatrixConnected = false
     private var spotify: SpotifyController? = null
     private var scope: CoroutineScope? = null
+    private val display = ToyDisplay(::showFrame)
 
     private val matrixCallback = object : GlyphMatrixManager.Callback {
         override fun onServiceConnected(componentName: ComponentName?) {
@@ -50,7 +52,7 @@ class GlyphDeckToyService : Service() {
             isMatrixConnected = true
             val registered = manager.register(Glyph.DEVICE_23112)
             Log.d(TAG, "onServiceConnected: registered=$registered")
-            renderStaticIcon(manager)
+            display.redraw()
         }
 
         override fun onServiceDisconnected(componentName: ComponentName?) {
@@ -110,7 +112,10 @@ class GlyphDeckToyService : Service() {
         spotify = controller
         scope = newScope
         controller.state
-            .onEach { Log.d(SPOTIFY_TAG, describe(it)) }
+            .onEach {
+                Log.d(SPOTIFY_TAG, describe(it))
+                display.update(it)
+            }
             .launchIn(newScope)
         controller.start()
     }
@@ -136,11 +141,15 @@ class GlyphDeckToyService : Service() {
         }
     }
 
-    private fun renderStaticIcon(manager: GlyphMatrixManager) {
-        try {
-            manager.setMatrixFrame(MatrixRenderer.renderIdleIcon())
+    private fun showFrame(frame: IntArray): Boolean {
+        val manager = glyphMatrixManager
+        if (!isMatrixConnected || manager == null) return false
+        return try {
+            manager.setMatrixFrame(frame)
+            true
         } catch (e: GlyphException) {
-            Log.e(TAG, "Failed to set static icon frame on Glyph Matrix", e)
+            Log.e(TAG, "Failed to set frame on Glyph Matrix", e)
+            false
         }
     }
 
@@ -148,6 +157,7 @@ class GlyphDeckToyService : Service() {
         isBound = false
         gestures.reset()
         stopSpotify()
+        display.stop()
         serviceHandler.removeCallbacksAndMessages(null)
         val manager = glyphMatrixManager ?: return
         val wasConnected = isMatrixConnected

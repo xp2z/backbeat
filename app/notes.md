@@ -5,7 +5,8 @@
 - **Milestone 2 (Log button events):** Done and verified on hardware 2026-12-25 (Logcat tag `GlyphDeckEvents`). See results below.
 - **Milestone 3 (Read Spotify state):** `MediaListenerService` + `SpotifyController` (StateFlow) implemented; the toy logs state under Logcat tag `GlyphDeckSpotify`, and MainActivity shows access status plus a live Spotify line. Verified on hardware 2026-12-25 (see results below).
 - **Milestone 4 (Play/pause + next):** `GestureDetector` (pure, unit-tested) maps release timing to actions; `SpotifyController.playPause()/next()` check live supported actions first. Logcat tag `GlyphDeckEvents` logs `action=... sent=...`. Verified on hardware 2026-12-25 (see results below).
-- **Next Up — Milestone 5:** Progress ring, cover and scrolling title.
+- **Milestone 5 (Display):** `ToyDisplay` picks the frame; `MatrixRenderer` draws the cover (21x21, contrast-stretched to 4 levels) inside a perimeter progress ring, the pause icon (300 ms debounce, BUFFERING counts as playing), the idle icon, and a one-time 5x7 title scroll (`MatrixFont`, 1 px per 100 ms) on song change. Frames are only sent when they differ. Builds; awaiting hardware test.
+- **Next Up — Milestone 6:** Setup screen, settings and shake.
 
 ## Environment & Device Notes
 - **Physical Device:** Nothing Phone (3), model `A024` (`Glyph.DEVICE_23112`).
