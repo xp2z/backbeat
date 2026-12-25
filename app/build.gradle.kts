@@ -117,6 +117,10 @@ android {
     }
 }
 
+// AAR transforms don't always pick up the task dependency from files(provider),
+// so make sure the SDK is downloaded before anything in the build reads it.
+tasks.named("preBuild") { dependsOn(glyphSdk) }
+
 dependencies {
     implementation(files(glyphSdk.flatMap { it.output }))
     implementation(libs.androidx.core.ktx)
