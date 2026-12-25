@@ -32,6 +32,13 @@ class BackbeatSettings(context: Context) {
         }
         set(value) = prefs.edit { putString(KEY_PROGRESS_STYLE, value.name) }
 
+    var playerSource: PlayerSource
+        get() {
+            val stored = prefs.getString(KEY_PLAYER_SOURCE, null)
+            return PlayerSource.entries.firstOrNull { it.name == stored } ?: PlayerSource.DEFAULT
+        }
+        set(value) = prefs.edit { putString(KEY_PLAYER_SOURCE, value.name) }
+
     /** Whether the guide was opened at least once (it opens by itself on first launch). */
     var guideSeen: Boolean
         get() = prefs.getBoolean(KEY_GUIDE_SEEN, false)
@@ -41,6 +48,7 @@ class BackbeatSettings(context: Context) {
         private const val PREFS_NAME = "controls"
         private const val KEY_GUIDE_SEEN = "guide_seen"
         const val KEY_PROGRESS_STYLE = "progress_style"
+        const val KEY_PLAYER_SOURCE = "player_source"
 
         val DEFAULTS = mapOf(
             Gesture.PRESS to ControlAction.PLAY_PAUSE,

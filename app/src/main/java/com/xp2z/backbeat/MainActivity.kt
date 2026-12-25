@@ -32,12 +32,13 @@ class MainActivity : ComponentActivity() {
     private val hasAccess = mutableStateOf(false)
     private val frame = mutableStateOf(MatrixRenderer.renderIdleIcon())
     private val actions = mutableStateMapOf<Gesture, ControlAction>()
-    private val spotifyState = MutableStateFlow<SpotifyState>(SpotifyState.NotRunning)
+    private val playerState = MutableStateFlow<PlayerState>(PlayerState.NotRunning)
 
-    private var spotify: SpotifyController? = null
+    private var player: PlayerController? = null
     private var scope: CoroutineScope? = null
     private val progressStyle = mutableStateOf(ProgressStyle.DEFAULT)
     private val showGuide = mutableStateOf(false)
+    private val playerSource = mutableStateOf(PlayerSource.DEFAULT)
     private val display = ToyDisplay(style = { progressStyle.value }, sink = { frame.value = it; true })
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,21 +47,28 @@ class MainActivity : ComponentActivity() {
         settings = BackbeatSettings(this)
         Gesture.entries.forEach { actions[it] = settings.actionFor(it) }
         progressStyle.value = settings.progressStyle
+        playerSource.value = settings.playerSource
         if (!settings.guideSeen) {
             showGuide.value = true
             settings.guideSeen = true
         }
 
         setContent {
-            val state by spotifyState.collectAsState()
+            val state by playerState.collectAsState()
             BackbeatTheme {
                 Box {
                     BackbeatApp(
-                        spotify = state,
+                        player = state,
                         frame = frame.value,
                         hasAccess = hasAccess.value,
                         actions = actions,
                         progressStyle = progressStyle.value,
+                        playerSource = playerSource.value,
+                        onSelectSource = {
+                            settings.playerSource = it
+                            playerSource.value = it
+                            player?.source = it
+                        },
                         onSelectStyle = {
                             settings.progressStyle = it
                             progressStyle.value = it
@@ -84,13 +92,13 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         hasAccess.value = NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
-        val controller = SpotifyController(this)
+        val controller = PlayerController(this, playerSource.value)
         val newScope = MainScope()
-        spotify = controller
+        player = controller
         scope = newScope
         controller.state
             .onEach {
-                spotifyState.value = it
+                playerState.value = it
                 display.update(it)
             }
             .launchIn(newScope)
@@ -100,8 +108,8 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         scope?.cancel()
         scope = null
-        spotify?.stop()
-        spotify = null
+        player?.stop()
+        player = null
         display.stop()
         super.onPause()
     }

@@ -15,6 +15,7 @@ A Glyph Toy for the **Nothing Phone (3)** that shows what Spotify is playing on 
 
 - **Now playing on the back:** a simplified album cover, a pause icon when paused, and the song title scrolling once when the song changes.
 - **Six progress styles:** Comet, Ring, Liquid, Sweep, Ripple and Dissolve. The last four take over the whole matrix.
+- **Other players (experimental):** optionally follow any media app, like Apple Music, YouTube Music, Audible or podcast apps.
 - **Glyph button controls:** press for play/pause and long press for the next song. Shake is optional. You can choose what each gesture does.
 - **Minimal app:** a live preview of the matrix, light and dark mode, and a short built-in guide.
 - **Private by design:** no internet permission, no login, no Spotify account linking. Listening data never leaves your phone.
@@ -27,6 +28,14 @@ A Glyph Toy for the **Nothing Phone (3)** that shows what Spotify is playing on 
 4. Quick-tap the Glyph button until Backbeat shows up, then play something in Spotify.
 
 Requires a Nothing Phone (3) and the Spotify app.
+
+## Other players (experimental)
+
+Spotify is the default and the only player that has been tested. Under **Player** in the app you can switch to **Any media app**. Backbeat then follows whatever is playing through Android's standard media controls:
+
+- If several apps have a player, the one that is playing wins. Backbeat stays with it while it keeps playing, and a paused player stays on the matrix until another one starts.
+- Covers, lengths and which controls work depend on the app. Controls the app doesn't offer are simply not sent.
+- Audiobooks show progress through the current chapter or file, whatever the app reports.
 
 ## Controls
 
@@ -43,7 +52,7 @@ Each gesture can be set to Play/Pause, Next, Previous or Off in the app. Actions
 
 | Access | Why |
 |---|---|
-| **Notification access** | Android requires it before an app may see another app's media player. Backbeat uses it only to read Spotify's song, cover and progress and to send play, pause and skip. It never reads, stores or shows your notifications. |
+| **Notification access** | Android requires it before an app may see another app's media player. Backbeat uses it only to read the player's song, cover and progress and to send play, pause and skip. It never reads, stores or shows your notifications. |
 | **Glyph Matrix** | Lets Backbeat draw on the matrix and receive Glyph button presses while it is the active toy. |
 | **Motion sensor** | Only for the optional shake gesture. Android doesn't ask for a permission for this. |
 

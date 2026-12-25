@@ -52,18 +52,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.xp2z.backbeat.ControlAction
 import com.xp2z.backbeat.Gesture
+import com.xp2z.backbeat.PlayerSource
 import com.xp2z.backbeat.ProgressStyle
 import com.xp2z.backbeat.R
-import com.xp2z.backbeat.SpotifyState
+import com.xp2z.backbeat.PlayerState
 
 @Composable
 fun BackbeatApp(
-    spotify: SpotifyState,
+    player: PlayerState,
     frame: IntArray,
     hasAccess: Boolean,
     actions: Map<Gesture, ControlAction>,
     progressStyle: ProgressStyle,
     onSelectStyle: (ProgressStyle) -> Unit,
+    playerSource: PlayerSource,
+    onSelectSource: (PlayerSource) -> Unit,
     onGrantAccess: () -> Unit,
     onOpenToys: () -> Unit,
     onChangeAction: (Gesture, ControlAction) -> Unit,
@@ -84,11 +87,15 @@ fun BackbeatApp(
         Spacer(Modifier.height(36.dp))
         MatrixPreview(frame, stringResource(R.string.preview_description))
         Spacer(Modifier.height(20.dp))
-        NowPlaying(spotify)
+        NowPlaying(player, playerSource)
         Spacer(Modifier.height(36.dp))
 
         SectionLabel(stringResource(R.string.section_progress))
         ProgressSection(progressStyle, onSelectStyle)
+        Spacer(Modifier.height(28.dp))
+
+        SectionLabel(stringResource(R.string.section_player))
+        PlayerSourceSection(playerSource, onSelectSource)
         Spacer(Modifier.height(28.dp))
 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -198,19 +205,25 @@ private fun TipLink(onClick: () -> Unit) {
 }
 
 @Composable
-private fun NowPlaying(state: SpotifyState) {
-    val idle = stringResource(R.string.now_playing_idle)
+private fun NowPlaying(state: PlayerState, source: PlayerSource) {
+    val idle = stringResource(
+        if (source == PlayerSource.SPOTIFY) R.string.now_playing_idle else R.string.now_playing_idle_any,
+    )
     val noAccess = stringResource(R.string.now_playing_no_access)
     val paused = stringResource(R.string.now_playing_paused)
     val (title, subtitle) = when (state) {
-        SpotifyState.NoAccess -> noAccess to null
-        SpotifyState.NotRunning -> idle to null
-        is SpotifyState.Active -> {
+        PlayerState.NoAccess -> noAccess to null
+        PlayerState.NotRunning -> idle to null
+        is PlayerState.Active -> {
             val t = state.track
             if (t?.title == null) {
                 idle to null
             } else {
-                val artist = t.artist.orEmpty()
+                // Name the app when it isn't Spotify, so it's clear which player is followed.
+                val artist = listOfNotNull(
+                    state.appName.takeIf { state.packageName != PlayerSource.SPOTIFY_PACKAGE },
+                    t.artist,
+                ).joinToString(" · ")
                 t.title to if (state.isPlaying) artist else listOf(paused, artist).filter { it.isNotEmpty() }.joinToString(" · ")
             }
         }

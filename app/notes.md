@@ -9,6 +9,7 @@
 - **Milestone 5 polish:** progress ring is now a breathing comet (sub-pixel head, 10 fps while playing).
 - **Milestone 6 (Setup screen, settings, shake):** Compose UI (`ui/`), `ControlSettings` (press / long press / shake → play-pause, next, previous, off), `ShakeDetector` + `ShakeSensor`, new adaptive icon. Builds; awaiting hardware test.
 - **Progress styles:** `ProgressStyle` (Comet, Ring, Liquid, Sweep, Ripple, Dissolve). The last four take the whole matrix; pause and title overlay them with a dark halo. Pure frames come from `ProgressArt`, which the app's style tiles reuse for live demos. Chosen in the app, stored in `BackbeatSettings`, applied live. Inspired by the Glyph Toybox Download Progress styles and WLED's Dissolve/Twinkle effects.
+- **Generic players (experimental):** `PlayerSource` (Spotify default / any app). `PlayerController` watches every eligible session, and the pure `PlayerSelector` picks one: keep the current session while it plays, else the first playing one, else keep the current, else the first. Only Spotify has been tested on the phone. The app name comes from PackageManager, with package visibility via a `<queries>` entry for MediaBrowserService.
 - **Next Up — Milestone 7:** Edge cases, unit tests and cleanup.
 
 ## Environment & Device Notes

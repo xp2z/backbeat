@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.onEach
  * Nothing Phone (3) Glyph Toy service.
  * Milestone 1: binds to [GlyphMatrixManager], registers [Glyph.DEVICE_23112],
  * renders the static icon when selected, and cleans up on unbind.
- * Milestone 3: logs Spotify's song and playback state while bound.
+ * Milestone 3: logs the player's track and playback state while bound (Spotify, or any app).
  * Milestone 4: Glyph button controls play/pause and next song via [GestureDetector].
  * Milestone 5: [ToyDisplay] draws cover, progress ring, pause icon and title scroll.
  * Gestures run the actions chosen in [BackbeatSettings]; shake listens only when enabled.
@@ -43,7 +43,7 @@ class GlyphDeckToyService : Service() {
     private var glyphMatrixManager: GlyphMatrixManager? = null
     private var isBound = false
     private var isMatrixConnected = false
-    private var spotify: SpotifyController? = null
+    private var player: PlayerController? = null
     private var scope: CoroutineScope? = null
     private val display = ToyDisplay(
         style = { settings?.progressStyle ?: ProgressStyle.DEFAULT },
@@ -54,6 +54,7 @@ class GlyphDeckToyService : Service() {
     private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         updateShakeSensor()
         if (key == BackbeatSettings.KEY_PROGRESS_STYLE) display.redraw()
+        if (key == BackbeatSettings.KEY_PLAYER_SOURCE) settings?.let { player?.source = it.playerSource }
     }
 
     private val matrixCallback = object : GlyphMatrixManager.Callback {
@@ -79,9 +80,9 @@ class GlyphDeckToyService : Service() {
         val manager = GlyphMatrixManager.getInstance(applicationContext)
         glyphMatrixManager = manager
         manager.init(matrixCallback)
-        startSpotify()
         val controls = BackbeatSettings(this)
         settings = controls
+        startPlayer(controls.playerSource)
         shakeSensor = ShakeSensor(this) { run(Gesture.SHAKE) }
         controls.prefs.registerOnSharedPreferenceChangeListener(settingsListener)
         updateShakeSensor()
@@ -119,7 +120,7 @@ class GlyphDeckToyService : Service() {
 
     private fun run(gesture: Gesture) {
         val action = settings?.actionFor(gesture) ?: return
-        val sent = spotify?.perform(action) ?: false
+        val sent = player?.perform(action) ?: false
         Log.d(EVENT_TAG, "gesture=$gesture action=$action sent=$sent")
     }
 
@@ -132,34 +133,34 @@ class GlyphDeckToyService : Service() {
         }
     }
 
-    private fun startSpotify() {
-        val controller = SpotifyController(this)
+    private fun startPlayer(source: PlayerSource) {
+        val controller = PlayerController(this, source)
         val newScope = MainScope()
-        spotify = controller
+        player = controller
         scope = newScope
         controller.state
             .onEach {
-                Log.d(SPOTIFY_TAG, describe(it))
+                Log.d(PLAYER_TAG, describe(it))
                 display.update(it)
             }
             .launchIn(newScope)
         controller.start()
     }
 
-    private fun stopSpotify() {
+    private fun stopPlayer() {
         scope?.cancel()
         scope = null
-        spotify?.stop()
-        spotify = null
+        player?.stop()
+        player = null
     }
 
-    private fun describe(state: SpotifyState): String = when (state) {
-        SpotifyState.NoAccess -> "state=NoAccess (grant notification access in the app)"
-        SpotifyState.NotRunning -> "state=NotRunning"
-        is SpotifyState.Active -> {
+    private fun describe(state: PlayerState): String = when (state) {
+        PlayerState.NoAccess -> "state=NoAccess (grant notification access in the app)"
+        PlayerState.NotRunning -> "state=NotRunning"
+        is PlayerState.Active -> {
             val t = state.track
             val p = state.position
-            "state=${if (state.isPlaying) "Playing" else "Paused"}(${state.stateCode})" +
+            "app=${state.packageName} state=${if (state.isPlaying) "Playing" else "Paused"}(${state.stateCode})" +
                 " title=${t?.title} artist=${t?.artist} album=${t?.album}" +
                 " durationMs=${t?.durationMs} cover=${t?.cover?.let { "${it.width}x${it.height}" }}" +
                 " positionMs=${p?.positionMs} speed=${p?.speed}" +
@@ -186,7 +187,7 @@ class GlyphDeckToyService : Service() {
         settings = null
         shakeSensor?.stop()
         shakeSensor = null
-        stopSpotify()
+        stopPlayer()
         display.stop()
         serviceHandler.removeCallbacksAndMessages(null)
         val manager = glyphMatrixManager ?: return
@@ -204,6 +205,6 @@ class GlyphDeckToyService : Service() {
     private companion object {
         private const val TAG = "GlyphDeckToyService"
         private const val EVENT_TAG = "GlyphDeckEvents"
-        private const val SPOTIFY_TAG = "GlyphDeckSpotify"
+        private const val PLAYER_TAG = "GlyphDeckPlayer"
     }
 }

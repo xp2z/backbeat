@@ -1,12 +1,13 @@
 <resources>
     <string name="app_name">Backbeat</string>
     <string name="toy_name">Backbeat</string>
-    <string name="toy_summary">Shows Spotify playback on the Glyph Matrix and controls songs with the Glyph button.</string>
+    <string name="toy_summary">Shows what’s playing in Spotify on the Glyph Matrix and controls it with the Glyph button.</string>
     <string name="toys_manager_unavailable">Glyph Toys are only available on compatible Nothing devices.</string>
 
     <!-- Now playing -->
     <string name="now_playing_idle">Spotify isn’t playing</string>
-    <string name="now_playing_no_access">Allow notification access to see Spotify</string>
+    <string name="now_playing_idle_any">Nothing is playing</string>
+    <string name="now_playing_no_access">Allow notification access to see what’s playing</string>
     <string name="now_playing_paused">Paused</string>
     <string name="preview_description">Live preview of the Glyph Matrix</string>
 
@@ -25,10 +26,18 @@
     <string name="style_dissolve">Dissolve</string>
     <string name="style_dissolve_body">LEDs light up one by one in scattered order and twinkle.</string>
 
+    <!-- Player -->
+    <string name="section_player">Player</string>
+    <string name="source_spotify">Spotify</string>
+    <string name="source_spotify_body">Follows Spotify only. Tested.</string>
+    <string name="source_any">Any media app</string>
+    <string name="source_any_body">Follows whatever is playing, like Apple Music, YouTube Music, Audible or podcasts. Controls depend on the app.</string>
+    <string name="source_experimental">Experimental</string>
+
     <!-- Setup -->
     <string name="section_setup">Setup</string>
     <string name="setup_access_title">Notification access</string>
-    <string name="setup_access_body">Lets Backbeat see Spotify’s player. Notifications are never read.</string>
+    <string name="setup_access_body">Lets Backbeat see your music player. Notifications are never read.</string>
     <string name="setup_access_done">Allowed</string>
     <string name="setup_access_action">Allow</string>
     <string name="setup_toy_title">Glyph Toy</string>
@@ -60,7 +69,7 @@
     <string name="guide_setup_2_title">Add the Glyph Toy</string>
     <string name="guide_setup_2_body">Open Settings → Glyph Interface → Glyph Toys (or tap Open under Setup) and turn on Backbeat.</string>
     <string name="guide_setup_3_title">Switch to it</string>
-    <string name="guide_setup_3_body">Quick-tap the Glyph button on the back until Backbeat shows up, then play something in Spotify.</string>
+    <string name="guide_setup_3_body">Quick-tap the Glyph button on the back until Backbeat shows up, then play something in Spotify (or any app, see Player).</string>
     <string name="guide_controls_title">Control it from the back</string>
     <string name="guide_controls_tap">Quick tap</string>
     <string name="guide_controls_tap_body">Switches Glyph Toys. Nothing OS handles this, so it can’t be changed.</string>
@@ -70,10 +79,10 @@
     <string name="guide_controls_note">Choose what each gesture does, and the progress style, right here in the app.</string>
     <string name="guide_permissions_title">What Backbeat can access</string>
     <string name="guide_perm_access_title">Notification access</string>
-    <string name="guide_perm_access_body">Needed to see Spotify’s song, cover and progress, and to send play, pause and skip. Backbeat never reads, stores or shows your notifications.</string>
+    <string name="guide_perm_access_body">Needed to see the player’s song, cover and progress, and to send play, pause and skip. Backbeat never reads, stores or shows your notifications.</string>
     <string name="guide_perm_minimal_title">Only the main switch</string>
     <string name="guide_perm_minimal_body">Turn on Allow notification access and leave every notification type unchecked. Backbeat starts that way and works fully without them.</string>
-    <string name="guide_perm_warning_body">Android shows the same generic warning for every app with this access (read, reply, change settings). Backbeat uses none of it, it only talks to Spotify’s player. You can turn it off any time.</string>
+    <string name="guide_perm_warning_body">Android shows the same generic warning for every app with this access (read, reply, change settings). Backbeat uses none of it, it only talks to the media player. You can turn it off any time.</string>
     <string name="mock_allow">Allow notification access</string>
     <string name="mock_realtime">Real-time</string>
     <string name="mock_conversations">Conversations</string>

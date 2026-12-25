@@ -7,7 +7,7 @@ import android.os.Looper
 import android.os.SystemClock
 
 /**
- * Chooses what the matrix shows for a [SpotifyState] and drives the few
+ * Chooses what the matrix shows for a [PlayerState] and drives the few
  * animations. Pushes a frame to [sink] only when it differs from the last one.
  * [sink] returns false if the frame could not be shown (matrix not connected).
  * [style] is read on every frame, so a changed setting applies on the next redraw.
@@ -25,7 +25,7 @@ class ToyDisplay(
         render()
     }
 
-    private var state: SpotifyState = SpotifyState.NotRunning
+    private var state: PlayerState = PlayerState.NotRunning
     private var lastFrame: IntArray? = null
 
     private var trackKey: String? = null
@@ -36,8 +36,8 @@ class ToyDisplay(
     private var scrollOffset = 0
     private var pausedSinceMs: Long? = null
 
-    fun update(next: SpotifyState) {
-        val active = next as? SpotifyState.Active
+    fun update(next: PlayerState) {
+        val active = next as? PlayerState.Active
         val track = active?.track
         val key = track?.let { "${it.title}\u0000${it.artist}\u0000${it.album}" }
         if (key != null && trackKey != null && key != trackKey) startScroll(track.title)
@@ -85,7 +85,7 @@ class ToyDisplay(
 
     /** Returns the frame and, if something will change, when to look again. */
     private fun compose(now: Long): Pair<IntArray, Long?> {
-        val active = state as? SpotifyState.Active
+        val active = state as? PlayerState.Active
         if (active?.track == null) {
             scrollText = null
             return MatrixRenderer.renderIdleIcon() to null
