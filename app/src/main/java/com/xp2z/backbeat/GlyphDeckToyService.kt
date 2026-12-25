@@ -25,14 +25,14 @@ import kotlinx.coroutines.flow.onEach
  * Milestone 1: binds to [GlyphMatrixManager], registers [Glyph.DEVICE_23112],
  * renders the static icon when selected, and cleans up on unbind.
  * Milestone 3: logs Spotify's song and playback state while bound.
+ * Milestone 4: Glyph button controls play/pause and next song via [GestureDetector].
  */
 class GlyphDeckToyService : Service() {
 
-    // Milestone 2: log every message and press timing; no actions are triggered yet.
-    private var downAtMs: Long? = null
+    private val gestures = GestureDetector()
 
     private val serviceHandler = Handler(Looper.getMainLooper()) { msg ->
-        logMessage(msg)
+        handleMessage(msg)
         msg.what == GlyphToy.MSG_GLYPH_TOY
     }
     private val serviceMessenger = Messenger(serviceHandler)
@@ -81,45 +81,27 @@ class GlyphDeckToyService : Service() {
         super.onDestroy()
     }
 
-    private fun logMessage(msg: Message) {
+    private fun handleMessage(msg: Message) {
+        if (msg.what != GlyphToy.MSG_GLYPH_TOY) {
+            Log.d(EVENT_TAG, "unknown message what=${msg.what}")
+            return
+        }
         val now = SystemClock.elapsedRealtime()
-        val data = msg.data
-        val entries = data.keySet().joinToString { key ->
-            @Suppress("DEPRECATION")
-            "$key=${data.get(key)}"
+        val name = msg.data.getString(GlyphToy.MSG_GLYPH_TOY_DATA)
+        val event = when (name) {
+            GlyphToy.EVENT_ACTION_DOWN -> ButtonEvent.DOWN
+            GlyphToy.EVENT_CHANGE -> ButtonEvent.CHANGE
+            GlyphToy.EVENT_ACTION_UP -> ButtonEvent.UP
+            else -> null
         }
-        Log.d(
-            EVENT_TAG,
-            "t=$now what=${msg.what} arg1=${msg.arg1} arg2=${msg.arg2} data={$entries}",
-        )
-        if (msg.what != GlyphToy.MSG_GLYPH_TOY) return
-
-        val down = downAtMs
-        when (data.getString(GlyphToy.MSG_GLYPH_TOY_DATA)) {
-            GlyphToy.EVENT_ACTION_DOWN -> {
-                if (down != null) Log.d(EVENT_TAG, "action_down while already down")
-                downAtMs = now
-            }
-            GlyphToy.EVENT_CHANGE -> Log.d(
-                EVENT_TAG,
-                "change at +${down?.let { now - it } ?: "?"} ms since down",
-            )
-            GlyphToy.EVENT_ACTION_UP -> {
-                if (down == null) {
-                    Log.d(EVENT_TAG, "action_up without action_down")
-                } else {
-                    val held = now - down
-                    Log.d(EVENT_TAG, "press held=$held ms bucket=${bucketFor(held)}")
-                }
-                downAtMs = null
-            }
+        Log.d(EVENT_TAG, "t=$now event=$name")
+        val action = event?.let { gestures.onEvent(it, now) } ?: return
+        val controller = spotify
+        val sent = when (action) {
+            GestureAction.PLAY_PAUSE -> controller?.playPause() ?: false
+            GestureAction.NEXT -> controller?.next() ?: false
         }
-    }
-
-    private fun bucketFor(heldMs: Long): String = when {
-        heldMs < 500 -> "short(<500, ignore)"
-        heldMs < 1500 -> "medium(500-1499, play/pause)"
-        else -> "long(>=1500, next)"
+        Log.d(EVENT_TAG, "action=$action sent=$sent")
     }
 
     private fun startSpotify() {
@@ -146,7 +128,7 @@ class GlyphDeckToyService : Service() {
         is SpotifyState.Active -> {
             val t = state.track
             val p = state.position
-            "state=${if (state.isPlaying) "Playing" else "Paused"}" +
+            "state=${if (state.isPlaying) "Playing" else "Paused"}(${state.stateCode})" +
                 " title=${t?.title} artist=${t?.artist} album=${t?.album}" +
                 " durationMs=${t?.durationMs} cover=${t?.cover?.let { "${it.width}x${it.height}" }}" +
                 " positionMs=${p?.positionMs} speed=${p?.speed}" +
@@ -164,7 +146,7 @@ class GlyphDeckToyService : Service() {
 
     private fun cleanupMatrix() {
         isBound = false
-        downAtMs = null
+        gestures.reset()
         stopSpotify()
         serviceHandler.removeCallbacksAndMessages(null)
         val manager = glyphMatrixManager ?: return

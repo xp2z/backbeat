@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Tracks Spotify's media session. Call [start] and [stop] on the main thread.
- * Milestone 3: read-only. Transport controls come in Milestone 4.
+ * Controls check the live supported actions first (ads or restrictions can remove them).
  */
 class SpotifyController(context: Context) {
 
@@ -65,6 +65,34 @@ class SpotifyController(context: Context) {
         controller = null
     }
 
+    /** Pauses if playing, plays if paused. Returns false if Spotify does not allow it right now. */
+    fun playPause(): Boolean {
+        val c = controller ?: return false
+        val playback = c.playbackState ?: return false
+        val playing = playback.state == PlaybackState.STATE_PLAYING ||
+            playback.state == PlaybackState.STATE_BUFFERING
+        return when {
+            playing && playback.supports(PlaybackState.ACTION_PAUSE) -> {
+                c.transportControls.pause(); true
+            }
+            !playing && playback.supports(PlaybackState.ACTION_PLAY) -> {
+                c.transportControls.play(); true
+            }
+            else -> false
+        }
+    }
+
+    /** Skips to the next song. Returns false if Spotify does not allow it right now. */
+    fun next(): Boolean {
+        val c = controller ?: return false
+        val playback = c.playbackState ?: return false
+        if (!playback.supports(PlaybackState.ACTION_SKIP_TO_NEXT)) return false
+        c.transportControls.skipToNext()
+        return true
+    }
+
+    private fun PlaybackState.supports(action: Long) = actions and action != 0L
+
     private fun attach(next: MediaController?) {
         val current = controller
         if (current != null && next != null && current.sessionToken == next.sessionToken) {
@@ -90,6 +118,7 @@ class SpotifyController(context: Context) {
         return SpotifyState.Active(
             track = c.metadata?.let(::readTrack),
             isPlaying = playback?.state == PlaybackState.STATE_PLAYING,
+            stateCode = playback?.state,
             position = position,
             actions = playback?.actions ?: 0L,
         )

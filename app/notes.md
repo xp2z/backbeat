@@ -4,7 +4,8 @@
 - **Milestone 1 (Static Glyph Toy):** Built, unit-tested, and deployed to Nothing Phone (3) (`Nothing A024`) via Wireless Debugging.
 - **Milestone 2 (Log button events):** Done and verified on hardware 2026-12-25 (Logcat tag `GlyphDeckEvents`). See results below.
 - **Milestone 3 (Read Spotify state):** `MediaListenerService` + `SpotifyController` (StateFlow) implemented; the toy logs state under Logcat tag `GlyphDeckSpotify`, and MainActivity shows access status plus a live Spotify line. Verified on hardware 2026-12-25 (see results below).
-- **Next Up — Milestone 4:** Play/pause and next song.
+- **Milestone 4 (Play/pause + next):** `GestureDetector` (pure, unit-tested) maps release timing to actions; `SpotifyController.playPause()/next()` check live supported actions first. Logcat tag `GlyphDeckEvents` logs `action=... sent=...`. Builds; awaiting hardware test.
+- **Next Up — Milestone 5:** Progress ring, cover and scrolling title.
 
 ## Environment & Device Notes
 - **Physical Device:** Nothing Phone (3), model `A024` (`Glyph.DEVICE_23112`).

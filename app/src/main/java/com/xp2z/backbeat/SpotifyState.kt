@@ -13,6 +13,8 @@ sealed interface SpotifyState {
     data class Active(
         val track: TrackInfo?,
         val isPlaying: Boolean,
+        /** Raw PlaybackState.getState() code, or null without a playback state. */
+        val stateCode: Int?,
         val position: PlaybackPosition?,
         /** PlaybackState action bitmask (ACTION_PLAY_PAUSE, ACTION_SKIP_TO_NEXT, ...). */
         val actions: Long,
